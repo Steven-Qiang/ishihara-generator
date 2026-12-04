@@ -7,7 +7,7 @@ const TYPES = ['protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'];
 const STYLES = ['classic', 'grid', 'gradient', 'hex', 'rings', 'stripes'];
 const SHAPES = ['dot', 'polygon'];
 const PALETTES = ['classic', 'blue-yellow', 'monochrome', 'd15'];
-const SYMBOLS = ['circle', 'cross', 'triangle', 'square', 'star'];
+const SYMBOLS = ['circle', 'cross', 'triangle', 'square', 'pentagon', 'hexagon', 'diamond', 'star', 'ring', 'arrow', 'heart'];
 
 /**
  * Read one option from a whitelist, or exit with the accepted values.
@@ -60,7 +60,7 @@ function parseArgs(args) {
 
 function usage() {
   console.error(`Usage:
-  ishihara generate [--text 74 | --symbol circle|cross|triangle|square|star | --tracing] [--size 1024] [--circles 2500] [--style ${STYLES.join('|')}] [--shape ${SHAPES.join('|')}] [--invert] [--saturation 0.6] [--palette ${PALETTES.join('|')}] [--format png|svg] [--seed 1] [--output output.png]
+  ishihara generate [--text 74 | --symbol ${SYMBOLS.join('|')} | --tracing] [--size 1024] [--circles 2500] [--style ${STYLES.join('|')}] [--shape ${SHAPES.join('|')}] [--invert] [--saturation 0.6] [--palette ${PALETTES.join('|')}] [--format png|svg] [--seed 1] [--output output.png]
   ishihara set [--count 10] [--digits 0123456789] [--size 512] [--circles 2000] [--style ${STYLES.join('|')}] [--palette ${PALETTES.join('|')}] [--seed 1] [--output ./plates]
   ishihara simulate --type <${TYPES.join('|')}> --input plate.png [--output simulated.png]`);
 }

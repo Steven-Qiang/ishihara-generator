@@ -21,7 +21,7 @@ export type PaletteName = 'classic' | 'blue-yellow' | 'monochrome' | 'd15';
 /**
  * Geometric targets used by shape-based plate families.
  */
-export type SymbolShape = 'circle' | 'cross' | 'triangle' | 'square' | 'star';
+export type SymbolShape = 'circle' | 'cross' | 'triangle' | 'square' | 'pentagon' | 'hexagon' | 'diamond' | 'star' | 'ring' | 'arrow' | 'heart';
 
 /**
  * One circle of the plate.

@@ -107,7 +107,7 @@ const generator = new IshiharaGenerator(1024, 1024, {
 | field      | meaning                                                  |
 | ---------- | -------------------------------------------------------- |
 | `text`     | a string, drawn at the target centre                     |
-| `symbol`   | `circle`, `cross`, `triangle`, `square` or `star`        |
+| `symbol`   | `circle`, `cross`, `triangle`, `square`, `pentagon`, `hexagon`, `diamond`, `star`, `ring`, `arrow` or `heart` |
 | `image`    | a file whose bright pixels join the target               |
 | `x` / `y`  | centre, 0-1 of the canvas width and height               |
 | `size`     | bounding size, 0-1 of the shorter canvas side            |
@@ -186,7 +186,7 @@ The transformation uses the Machado et al. (2009) matrices. It takes any PNG, no
 | option            | type                                                                 | default                  | description                                     |
 | ----------------- | -------------------------------------------------------------------- | ------------------------ | ----------------------------------------------- |
 | `text`            | `string`                                                             | `'74'`                   | Text drawn into the plate                       |
-| `symbol`          | `'circle' \| 'cross' \| 'triangle' \| 'square' \| 'star'`            | none                     | Geometric target drawn instead of `text`        |
+| `symbol`          | `'circle' \| 'cross' \| 'triangle' \| 'square' \| 'pentagon' \| 'hexagon' \| 'diamond' \| 'star' \| 'ring' \| 'arrow' \| 'heart'` | none | Geometric target drawn instead of `text` |
 | `tracing`         | `boolean`                                                            | `false`                  | Draw a tracing path instead of a target         |
 | `image`           | `string`                                                             | none                     | Image whose bright pixels become the target     |
 | `targets`         | `PlateTarget[]`                                                      | none                     | Several targets, each with its own placement    |

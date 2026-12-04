@@ -95,7 +95,7 @@ and a cool half.
 | round dot background | Ishihara, Stilling, Velhagen, TMC | `shape: 'dot'` (default) |
 | irregular polygon background | 俞自萍 | `shape: 'polygon'` |
 | digits | Ishihara, TMC, 俞自萍 | `text: '42'` |
-| geometric target | HRR, Waggoner | `symbol: 'circle' \| 'cross' \| 'triangle' \| 'square' \| 'star'` |
+| geometric target | HRR, Waggoner | `symbol: 'circle' \| 'cross' \| 'triangle' \| 'square' \| 'pentagon' \| 'hexagon' \| 'diamond' \| 'star' \| 'ring' \| 'arrow' \| 'heart'` |
 | custom artwork | none of the printed sets, added for fun | `image: './mask.png'` |
 | several placed targets | none of the printed sets | `targets: [{ text, symbol, image, x, y, size, rotation, color }]` |
 | vector output | none of the printed sets, for print and scaling | `--format svg` / `toSvg()` |

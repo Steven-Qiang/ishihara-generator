@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { createRandom, IshiharaGenerator } = require('../dist/index.js');
 
-const SYMBOLS = ['circle', 'cross', 'triangle', 'square', 'star'];
+const SYMBOLS = ['circle', 'cross', 'triangle', 'square', 'pentagon', 'hexagon', 'diamond', 'star', 'ring', 'arrow', 'heart'];
 
 for (const symbol of SYMBOLS) {
   test(`draws the ${symbol} symbol`, async () => {

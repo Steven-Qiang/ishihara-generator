@@ -405,36 +405,103 @@ var Ishihara = (() => {
   };
 
   // src/symbols.ts
+  function polygon(ctx, cx, cy, radius, sides, rotation) {
+    for (let i = 0; i < sides; i++) {
+      const angle = rotation + i / sides * Math.PI * 2;
+      const x = cx + Math.cos(angle) * radius;
+      const y = cy + Math.sin(angle) * radius;
+      if (i === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
+    }
+    ctx.closePath();
+  }
+  function star(ctx, cx, cy, radius) {
+    for (let i = 0; i < 10; i++) {
+      const pointRadius = i % 2 === 0 ? radius : radius * 0.4;
+      const angle = -Math.PI / 2 + i * Math.PI / 5;
+      const x = cx + Math.cos(angle) * pointRadius;
+      const y = cy + Math.sin(angle) * pointRadius;
+      if (i === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
+    }
+    ctx.closePath();
+  }
+  function heart(ctx, cx, cy, radius) {
+    const scale = radius / 17;
+    const samples = 64;
+    for (let i = 0; i <= samples; i++) {
+      const t = i / samples * Math.PI * 2;
+      const x = 16 * Math.sin(t) ** 3;
+      const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      const px = cx + x * scale;
+      const py = cy - y * scale;
+      if (i === 0) {
+        ctx.moveTo(px, py);
+      } else {
+        ctx.lineTo(px, py);
+      }
+    }
+    ctx.closePath();
+  }
+  function arrow(ctx, cx, cy, radius) {
+    const shaft = radius * 0.34;
+    ctx.moveTo(cx - radius, cy - shaft);
+    ctx.lineTo(cx + radius * 0.15, cy - shaft);
+    ctx.lineTo(cx + radius * 0.15, cy - radius);
+    ctx.lineTo(cx + radius, cy);
+    ctx.lineTo(cx + radius * 0.15, cy + radius);
+    ctx.lineTo(cx + radius * 0.15, cy + shaft);
+    ctx.lineTo(cx - radius, cy + shaft);
+    ctx.closePath();
+  }
   function drawSymbol(ctx, shape, cx, cy, size) {
     const half = size / 2;
+    const up = -Math.PI / 2;
     ctx.beginPath();
-    if (shape === "circle") {
-      ctx.arc(cx, cy, half, 0, Math.PI * 2);
-    } else if (shape === "cross") {
-      const arm = size * 0.18;
-      ctx.rect(cx - arm, cy - half, arm * 2, size);
-      ctx.rect(cx - half, cy - arm, size, arm * 2);
-    } else if (shape === "triangle") {
-      const side = half * 0.866;
-      ctx.moveTo(cx, cy - half);
-      ctx.lineTo(cx + side, cy + half * 0.5);
-      ctx.lineTo(cx - side, cy + half * 0.5);
-      ctx.closePath();
-    } else if (shape === "square") {
-      ctx.rect(cx - half, cy - half, size, size);
-    } else {
-      for (let i = 0; i < 10; i++) {
-        const radius = i % 2 === 0 ? half : half * 0.4;
-        const angle = -Math.PI / 2 + i * Math.PI / 5;
-        const x = cx + Math.cos(angle) * radius;
-        const y = cy + Math.sin(angle) * radius;
-        if (i === 0) {
-          ctx.moveTo(x, y);
-        } else {
-          ctx.lineTo(x, y);
-        }
+    switch (shape) {
+      case "circle":
+        ctx.arc(cx, cy, half, 0, Math.PI * 2);
+        break;
+      case "ring":
+        ctx.arc(cx, cy, half, 0, Math.PI * 2);
+        ctx.arc(cx, cy, half * 0.55, 0, Math.PI * 2, true);
+        break;
+      case "cross": {
+        const arm = size * 0.18;
+        ctx.rect(cx - arm, cy - half, arm * 2, size);
+        ctx.rect(cx - half, cy - arm, size, arm * 2);
+        break;
       }
-      ctx.closePath();
+      case "triangle":
+        polygon(ctx, cx, cy, half, 3, up);
+        break;
+      case "square":
+        polygon(ctx, cx, cy, half * 1.08, 4, Math.PI / 4);
+        break;
+      case "diamond":
+        polygon(ctx, cx, cy, half, 4, up);
+        break;
+      case "pentagon":
+        polygon(ctx, cx, cy, half, 5, up);
+        break;
+      case "hexagon":
+        polygon(ctx, cx, cy, half, 6, up);
+        break;
+      case "star":
+        star(ctx, cx, cy, half);
+        break;
+      case "arrow":
+        arrow(ctx, cx, cy, half);
+        break;
+      case "heart":
+        heart(ctx, cx, cy, half);
+        break;
     }
     ctx.fill();
   }

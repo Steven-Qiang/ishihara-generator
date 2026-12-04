@@ -100,7 +100,7 @@ const generator = new IshiharaGenerator(1024, 1024, {
 | 字段       | 含义                                              |
 | ---------- | ------------------------------------------------- |
 | `text`     | 一段文字，画在目标中心                            |
-| `symbol`   | `circle`、`cross`、`triangle`、`square` 或 `star` |
+| `symbol`   | `circle`、`cross`、`triangle`、`square`、`pentagon`、`hexagon`、`diamond`、`star`、`ring`、`arrow` 或 `heart` |
 | `image`    | 图片文件，亮部并入图案                            |
 | `x` / `y`  | 中心点，0-1 相对画布宽高                          |
 | `size`     | 尺寸，0-1 相对画布短边                            |
@@ -175,7 +175,7 @@ await simulateColorBlindness('plate.png', 'seen.png', 'deuteranopia');
 | 选项              | 类型                                                                 | 默认值                   | 说明                              |
 | ----------------- | -------------------------------------------------------------------- | ------------------------ | --------------------------------- |
 | `text`            | `string`                                                             | `'74'`                   | 绘制在图中的文字                  |
-| `symbol`          | `'circle' \| 'cross' \| 'triangle' \| 'square' \| 'star'`            | 无                       | 几何图形，设置后代替 `text`       |
+| `symbol`          | `'circle' \| 'cross' \| 'triangle' \| 'square' \| 'pentagon' \| 'hexagon' \| 'diamond' \| 'star' \| 'ring' \| 'arrow' \| 'heart'` | 无 | 几何图形，设置后代替 `text` |
 | `tracing`         | `boolean`                                                            | `false`                  | 画路径而不是文字或图形            |
 | `image`           | `string`                                                             | 无                       | 用图片的亮部作为图案              |
 | `targets`         | `PlateTarget[]`                                                      | 无                       | 多个目标，各自定位与缩放          |
