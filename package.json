@@ -25,20 +25,20 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "browser": "./docs/ishihara-generator.mjs",
+      "browser": "./dist/browser.mjs",
       "require": "./dist/index.js",
       "default": "./dist/index.js"
     },
     "./browser": {
-      "types": "./docs/ishihara-generator.d.ts",
-      "import": "./docs/ishihara-generator.mjs",
-      "default": "./docs/ishihara-generator.js"
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.mjs",
+      "default": "./dist/browser.js"
     },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
-  "unpkg": "./docs/ishihara-generator.js",
-  "jsdelivr": "./docs/ishihara-generator.js",
+  "unpkg": "./dist/browser.js",
+  "jsdelivr": "./dist/browser.js",
   "types": "./dist/index.d.ts",
   "bin": {
     "ishihara": "./bin/ishihara.js"
@@ -48,17 +48,13 @@
     "README.md",
     "README.zh-CN.md",
     "bin",
-    "dist",
-    "docs/colour-vision-tests.md",
-    "docs/ishihara-generator.d.ts",
-    "docs/ishihara-generator.js",
-    "docs/ishihara-generator.mjs"
+    "dist"
   ],
   "engines": {
     "node": ">=18.17"
   },
   "scripts": {
-    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc && node esbuild.config.mjs",
     "build:browser": "node esbuild.config.mjs",
     "test": "npm run build && node --test test/*.test.cjs",
     "example": "node examples/generate.js",

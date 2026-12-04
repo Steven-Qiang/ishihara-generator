@@ -91,6 +91,9 @@ out
 .nuxt
 dist
 
+# Built browser bundle copied next to the demo for offline use
+docs/ishihara-generator.js
+
 # Gatsby files
 .cache/
 # Comment in the public line in if your project uses Gatsby and not Next.js

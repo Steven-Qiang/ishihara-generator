@@ -1,3 +1,4 @@
+import { copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
 
@@ -34,7 +35,7 @@ await build({
   ...shared,
   format: 'iife',
   globalName: 'Ishihara',
-  outfile: 'docs/ishihara-generator.js',
+  outfile: 'dist/browser.js',
 });
 
 /**
@@ -43,5 +44,13 @@ await build({
 await build({
   ...shared,
   format: 'esm',
-  outfile: 'docs/ishihara-generator.mjs',
+  outfile: 'dist/browser.mjs',
 });
+
+/**
+ * Type declarations for the two bundles above.
+ */
+await copyFile(resolve('browser/index.d.ts'), resolve('dist/browser.d.ts'));
+
+// The live demo is served from docs/, so it needs a copy it can load offline.
+await copyFile(resolve('dist/browser.js'), resolve('docs/ishihara-generator.js'));

@@ -131,7 +131,7 @@ const svg = generator.toSvg();
 包内附带浏览器 bundle，与 Node 入口共用同一套布局、色板与颜色代码：
 
 ```html
-<script src="https://unpkg.com/ishihara-generator.js/docs/ishihara-generator.js"></script>
+<script src="https://unpkg.com/ishihara-generator.js"></script>
 <script>
   const circles = await Ishihara.buildPlate({
     width: 512,
@@ -155,8 +155,8 @@ const svg = generator.toSvg();
 bundle 暴露 `buildPlate()`、六个布局函数与内置色板。它只返回圆数组，绘制交给页面，所以浏览器与
 Node 共用同一份遮罩、布局、色板与颜色计算。
 
-`unpkg` 与 `jsdelivr` 字段指向这个文件，所以 `https://unpkg.com/ishihara-generator.js` 会直接解析到
-bundle。重新打包用 `pnpm build:browser`，`pnpm check` 也会一并重建。
+需要固定版本时用 `https://unpkg.com/ishihara-generator.js@1.2.0`。bundle 由 `pnpm build:browser`
+重建，`pnpm check` 也会一并重建。
 
 ## 色盲模拟
 
@@ -237,7 +237,7 @@ await simulateColorBlindness('plate.png', 'seen.png', 'deuteranopia');
 | 隐藏板     | Ishihara                          | `invert: true`     |
 | 分级难度   | HRR、TMC                          | `saturation`       |
 
-各国检测卡的完整对比见 [docs/colour-vision-tests.md](docs/colour-vision-tests.md)。
+各国检测卡的完整对比见[检测卡体系说明](https://github.com/Steven-Qiang/ishihara-generator/blob/main/docs/colour-vision-tests.md)。
 
 ## 环境要求
 

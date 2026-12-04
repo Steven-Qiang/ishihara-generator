@@ -141,7 +141,7 @@ The package ships a browser bundle, built from the same layout, palette and colo
 uses:
 
 ```html
-<script src="https://unpkg.com/ishihara-generator.js/docs/ishihara-generator.js"></script>
+<script src="https://unpkg.com/ishihara-generator.js"></script>
 <script>
   const circles = await Ishihara.buildPlate({
     width: 512,
@@ -166,8 +166,8 @@ The bundle exposes `buildPlate()`, the six layout functions and the built-in pal
 circle array and leaves drawing to the page, so the browser and Node runs share one implementation of
 the mask, layout, palette and colour maths.
 
-`unpkg` and `jsdelivr` point at this file, so a bare `https://unpkg.com/ishihara-generator.js` resolves
-to the bundle. Rebuild it with `pnpm build:browser`; `pnpm check` rebuilds it too.
+Pin a version with `https://unpkg.com/ishihara-generator.js@1.2.0` if you need a stable build. The
+bundle is rebuilt by `pnpm build:browser`, and `pnpm check` rebuilds it too.
 
 ## Colour blindness simulation
 
@@ -249,7 +249,7 @@ Every export is a pure function or a plain value, usable without the class:
 | hidden plates                | Ishihara                          | `invert: true`     |
 | graded difficulty            | HRR, TMC                          | `saturation`       |
 
-See [docs/colour-vision-tests.md](docs/colour-vision-tests.md) for the full comparison of the plate
+See [the plate family notes](https://github.com/Steven-Qiang/ishihara-generator/blob/main/docs/colour-vision-tests.md) for the full comparison of the plate
 families this is based on.
 
 ## Requirements
