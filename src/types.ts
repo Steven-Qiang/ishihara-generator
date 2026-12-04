@@ -6,7 +6,7 @@ export type PlateStyle = 'classic' | 'grid' | 'gradient' | 'hex' | 'rings' | 'st
 /**
  * Built-in colour palettes.
  */
-export type PaletteName = 'classic' | 'blue-yellow' | 'monochrome';
+export type PaletteName = 'classic' | 'blue-yellow' | 'monochrome' | 'd15';
 
 /**
  * Background tile shape.
@@ -49,6 +49,45 @@ export interface Circle {
 }
 
 /**
+ * One element drawn into the mask. Every field is optional; an entry with no
+ * `text`, `symbol` or `image` draws nothing.
+ */
+export interface PlateTarget {
+  /**
+   * Text drawn at the target position.
+   */
+  text?: string;
+  /**
+   * Geometric symbol drawn at the target position.
+   */
+  symbol?: SymbolShape;
+  /**
+   * Image whose bright pixels become part of the target.
+   */
+  image?: string;
+  /**
+   * Horizontal centre, 0-1 of the canvas width.
+   */
+  x?: number;
+  /**
+   * Vertical centre, 0-1 of the canvas height.
+   */
+  y?: number;
+  /**
+   * Bounding size, 0-1 of the shorter canvas side.
+   */
+  size?: number;
+  /**
+   * Rotation in radians, clockwise.
+   */
+  rotation?: number;
+  /**
+   * Colour for the tiles covering this target, overriding the palette.
+   */
+  color?: string;
+}
+
+/**
  * Generator options.
  */
 export interface IshiharaOptions {
@@ -64,6 +103,15 @@ export interface IshiharaOptions {
    * Draw a tracing path instead of a text or symbol target.
    */
   tracing?: boolean;
+  /**
+   * Image whose bright pixels become the target, drawn instead of text or a symbol.
+   */
+  image?: string;
+  /**
+   * Several targets at once, each with its own position and size. Overrides the
+   * single `text` / `symbol` / `image` / `tracing` settings.
+   */
+  targets?: PlateTarget[];
   /**
    * Font size in pixels.
    */
@@ -133,4 +181,5 @@ export interface LayoutContext {
   random: () => number;
   shape: PlateShape;
   invert: boolean;
+  targetColors?: (string | undefined)[];
 }

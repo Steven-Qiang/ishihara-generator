@@ -1,5 +1,6 @@
 import type { Circle, LayoutContext } from '../types';
-import { isInTextMask, overlaps, shapeAt } from './common';
+import { SpatialGrid } from '../grid';
+import { isInTextMask, shapeAt } from './common';
 
 /**
  * Random circles, kept only when they do not overlap.
@@ -9,6 +10,7 @@ import { isInTextMask, overlaps, shapeAt } from './common';
  */
 export function classicLayout(context: LayoutContext, totalCircles: number): Circle[] {
   const circles: Circle[] = [];
+  const grid = new SpatialGrid(context.maxRadius * 2);
   const maxDistance = Math.min(context.width, context.height) * 0.48;
 
   for (let i = 0; i < totalCircles; i++) {
@@ -21,8 +23,9 @@ export function classicLayout(context: LayoutContext, totalCircles: number): Cir
       const scaled = isInTextMask(context, x, y) ? radius * 1.1 : radius;
       const circle = shapeAt(context, x, y, scaled);
 
-      if (!overlaps(circles, circle)) {
+      if (!grid.overlaps(circle)) {
         circles.push(circle);
+        grid.add(circle);
         break;
       }
     }

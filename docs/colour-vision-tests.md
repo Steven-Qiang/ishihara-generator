@@ -13,6 +13,7 @@ code: what the target is drawn from, how the background is arranged, and what ea
 | HRR (Hardy-Rand-Rittler) | USA, American Optical | 1945 / 1957 | circle, cross, triangle (4 orientations) | grey dots, saturation steps | protan, deutan, tritan, tetartan |
 | TMC (Tokyo Medical College) | Japan | 1954 | digits | dots | red-green, graded severity |
 | 俞自萍 | China | 1958 | digits, shapes, "black map" night lights | irregular polygons, not dots | red-green + low-light |
+| 汪芳润 | China | 1981 (4th ed. 2010) | digits, shapes, colour-dot line chart | pseudo-isochromatic, CIE 1931 derived | red-green + macular function |
 | City University | UK, City University | 1998 (3rd ed.) | 3 spots per row, one differs | 4 rows per page | red-green, tritan |
 | Farnsworth-Munsell D-15 | USA | 1947 | — (physical caps) | — | confusion axes, severity |
 | Farnsworth-Munsell 100 Hue | USA | 1943 | — (physical caps) | — | fine hue discrimination |
@@ -53,11 +54,28 @@ The polygon background is the one visual idea no Western plate family uses.
 Not a pseudo-isochromatic plate. Each plate has four rows of three coloured spots; the subject names the
 spot that differs. Detection is per-row, so one plate tests several hues.
 
+### 汪芳润
+
+Shanghai Scientific and Technical Publishers, first edition 1981, fourth edition 2010, by 汪芳润, 钱钧
+and 施錡. Plate colours were rebuilt from the CIE 1931 chromaticity diagram rather than hand-mixed inks.
+
+Seven groups: demonstration, deficiency confirmation, colour weakness versus colour blindness, severity,
+red-green type, malingering detection, and a colour-dot line chart measuring macular colour and form
+sense. Extra plates cover driving applicants and children.
+
+### Other Chinese editions
+
+王克长, 贾永源 and 李春慧 publish competing pseudo-isochromatic sets. They share the two-block structure
+of background tiles and figure tiles; only the tile shapes and colour mixes differ.
+
 ### D-15 and 100 Hue
 
 Arrangement tests, not plates. 16 caps (one pilot) sorted by hue; errors draw a confusion axis on a
 circular diagram. Nothing to generate — the value is the **cap colours**, which give a well-spaced hue
 ring usable as a palette.
+
+The ring is exposed as `hueRing(count)` and as the built-in `d15` palette, which splits it into a warm
+and a cool half.
 
 ## Design rules worth copying
 
@@ -78,9 +96,13 @@ ring usable as a palette.
 | irregular polygon background | 俞自萍 | `shape: 'polygon'` |
 | digits | Ishihara, TMC, 俞自萍 | `text: '42'` |
 | geometric target | HRR, Waggoner | `symbol: 'circle' \| 'cross' \| 'triangle' \| 'square' \| 'star'` |
+| custom artwork | none of the printed sets, added for fun | `image: './mask.png'` |
+| several placed targets | none of the printed sets | `targets: [{ text, symbol, image, x, y, size, rotation, color }]` |
+| vector output | none of the printed sets, for print and scaling | `--format svg` / `toSvg()` |
 | tracing lines | Ishihara | `tracing: true` |
 | hidden plates | Ishihara | `invert: true` |
 | graded difficulty | HRR, TMC | `saturation: 0.2` to `1` |
+| whole plate sets | Ishihara 38/24, HRR 12, 俞自萍 27/28 | `generatePlateSet` / `ishihara set` |
 | arrangement tests | D-15, 100 Hue | out of scope (physical caps) |
 
 ## Sources

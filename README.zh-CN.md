@@ -37,6 +37,10 @@
 | ---------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | 正常色觉                                                         | `simulate --type deuteranopia`                                       | `--saturation 0.35`                                                  |
 
+| <img src="assets/palette-d15.png" width="200" alt="D-15 色环"> | <img src="assets/multi-target.png" width="200" alt="多目标"> | <img src="assets/custom-image.png" width="200" alt="自定义图片"> |
+| -------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------- |
+| `--palette d15`                                                | `targets: [...]`                                             | `--image mask.svg`                                               |
+
 隐藏板只有红绿色盲能读出图案；描线板让受试者沿着曲线描一遍，而不是念数字。
 
 ## 安装
@@ -56,10 +60,11 @@ npx ishihara-generator.js generate --text 42 --output plate.png
 npx ishihara-generator.js simulate --type deuteranopia --input plate.png --output seen.png
 ```
 
-| 命令       | 选项                                                                                                                                          |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `generate` | `--text`、`--symbol`、`--tracing`、`--size`、`--circles`、`--style`、`--shape`、`--palette`、`--invert`、`--saturation`、`--seed`、`--output` |
-| `simulate` | `--type`（`protanopia`、`deuteranopia`、`tritanopia`、`achromatopsia`）、`--input`、`--output`                                                |
+| 命令       | 选项                                                                                                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `generate` | `--text`、`--symbol`、`--tracing`、`--image`、`--size`、`--circles`、`--style`、`--shape`、`--palette`、`--invert`、`--saturation`、`--format`、`--seed`、`--output` |
+| `set`      | `--count`、`--digits`、`--size`、`--circles`、`--style`、`--palette`、`--seed`、`--output`                                                                           |
+| `simulate` | `--type`（`protanopia`、`deuteranopia`、`tritanopia`、`achromatopsia`）、`--input`、`--output`                                                                       |
 
 ## 用法
 
@@ -75,6 +80,49 @@ const generator = new IshiharaGenerator(width, height, {
 await generator.generate(1500);
 await generator.save('plate.png');
 ```
+
+## 多目标
+
+传一个数组，每个目标各自控制位置、大小、旋转和颜色：
+
+```js
+const generator = new IshiharaGenerator(1024, 1024, {
+  targets: [
+    { text: 'A', x: 0.32, y: 0.38, size: 0.32, rotation: 0.45, color: '#2f5f96' },
+    { symbol: 'star', x: 0.7, y: 0.64, size: 0.3, rotation: 0.2, color: '#e8734a' },
+    { image: './logo.png', x: 0.5, y: 0.85, size: 0.18 },
+  ],
+});
+```
+
+| 字段       | 含义                                              |
+| ---------- | ------------------------------------------------- |
+| `text`     | 一段文字，画在目标中心                            |
+| `symbol`   | `circle`、`cross`、`triangle`、`square` 或 `star` |
+| `image`    | 图片文件，亮部并入图案                            |
+| `x` / `y`  | 中心点，0-1 相对画布宽高                          |
+| `size`     | 尺寸，0-1 相对画布短边                            |
+| `rotation` | 弧度，顺时针                                      |
+| `color`    | 覆盖色板，只作用于该目标覆盖的色块                |
+
+坐标都是比例值，换画布尺寸时布局不会乱。传了 `targets` 就会覆盖单个的 `text` / `symbol` / `image` / `tracing`。
+
+## SVG 输出
+
+加 `--format svg` 就输出矢量标记，而不是位图：
+
+```bash
+npx ishihara-generator.js generate --text 74 --format svg --output plate.svg
+```
+
+```js
+const generator = new IshiharaGenerator(1024, 1024);
+await generator.generate(2000);
+
+const svg = generator.toSvg();
+```
+
+`renderPlateSvg({ width, height, circles, backgroundColor })` 用同一个圆数组直接产出标记，不经过 canvas。
 
 ## 色盲模拟
 
@@ -95,6 +143,8 @@ await simulateColorBlindness('plate.png', 'seen.png', 'deuteranopia');
 | `text`            | `string`                                                             | `'74'`                   | 绘制在图中的文字                  |
 | `symbol`          | `'circle' \| 'cross' \| 'triangle' \| 'square' \| 'star'`            | 无                       | 几何图形，设置后代替 `text`       |
 | `tracing`         | `boolean`                                                            | `false`                  | 画路径而不是文字或图形            |
+| `image`           | `string`                                                             | 无                       | 用图片的亮部作为图案              |
+| `targets`         | `PlateTarget[]`                                                      | 无                       | 多个目标，各自定位与缩放          |
 | `fontSize`        | `number`                                                             | `min(width, height) / 3` | 字号，单位像素                    |
 | `fontPath`        | `string`                                                             | 无                       | 字体文件路径，注册为 `CustomFont` |
 | `backgroundColor` | `string`                                                             | `'#ffffff'`              | 画布背景色，CSS 颜色字符串        |
@@ -124,11 +174,22 @@ await simulateColorBlindness('plate.png', 'seen.png', 'deuteranopia');
 
 ### 独立模块
 
-布局、色板计算与渲染都是纯函数，可以不经过类直接使用：
+所有导出都是纯函数或纯值，可以不经过类直接使用：
 
-```js
-const { classicLayout, createTextMask, renderPlate, adjustSaturation } = require('ishihara-generator.js');
-```
+| 导出                                                                                    | 作用                                 |
+| --------------------------------------------------------------------------------------- | ------------------------------------ |
+| `classicLayout` `gridLayout` `gradientLayout` `hexLayout` `ringsLayout` `stripesLayout` | 根据 `LayoutContext` 排布圆点        |
+| `createTextMask`                                                                        | 把文字、图形、路径或图片栅格化成遮罩 |
+| `renderPlate`                                                                           | 圆数组转 PNG buffer                  |
+| `renderPlateSvg`                                                                        | 圆数组转 SVG 标记                    |
+| `adjustSaturation`                                                                      | 缩放色板饱和度                       |
+| `hueRing`                                                                               | 生成等距色相环                       |
+| `createRandom`                                                                          | 带种子的随机函数                     |
+| `drawSymbol` `drawTracingPath`                                                          | 在 2D 上下文里画一个形状             |
+| `generatePlateSet`                                                                      | 批量写出编号板集                     |
+| `simulateColorBlindness`                                                                | 按某种色觉缺陷重绘图片               |
+| `PALETTES`                                                                              | 内置色板                             |
+| `SpatialGrid`                                                                           | 随机布局用的重叠索引                 |
 
 ## 对应的检测卡体系
 
@@ -155,6 +216,12 @@ pnpm install
 pnpm build      # tsc -> dist/
 pnpm test       # build + node --test
 pnpm example    # 重新生成 assets/test_output.png
+pnpm example:targets   # 多目标示例
+pnpm example:svg       # SVG 输出示例
+pnpm example:image     # 自定义图片示例
+pnpm check      # build + lint + test 一次跑
+pnpm coverage   # 行与分支覆盖率
+pnpm bench      # 各布局在 1000 / 5000 / 10000 圆下的耗时
 pnpm lint       # eslint
 ```
 

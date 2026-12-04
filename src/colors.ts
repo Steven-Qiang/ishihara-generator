@@ -89,6 +89,17 @@ function hslToHex(hue: number, saturation: number, lightness: number): string {
 }
 
 /**
+ * Build an evenly spaced hue ring, the colour basis of the Farnsworth-Munsell arrangement tests.
+ * @param count colours on the ring
+ * @param saturation saturation 0-1
+ * @param lightness lightness 0-1
+ * @returns colours as `#rrggbb`, in hue order
+ */
+export function hueRing(count: number, saturation = 0.55, lightness = 0.55): string[] {
+  return Array.from({ length: count }, (_, index) => hslToHex(index / count, saturation, lightness));
+}
+
+/**
  * Scale the saturation of every colour, the way HRR and TMC grade difficulty.
  * @param colors palette to adjust
  * @param factor 1 keeps colours as they are, 0 turns them grey

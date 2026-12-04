@@ -40,10 +40,15 @@ export function isInsidePlate(context: LayoutContext, x: number, y: number, radi
  * @returns tile ready for rendering
  */
 export function shapeAt(context: LayoutContext, x: number, y: number, radius: number): Circle {
-  const onText = isInTextMask(context, x, y);
-  const useOn = context.invert ? !onText : onText;
+  const pixelX = Math.floor(x);
+  const pixelY = Math.floor(y);
+  const inside = pixelX >= 0 && pixelX < context.width && pixelY >= 0 && pixelY < context.height;
+  const index = inside ? context.textMask[pixelY * context.width + pixelX] : 0;
+  const onTarget = index > 0;
+  const useOn = context.invert ? !onTarget : onTarget;
+  const custom = index > 0 ? context.targetColors?.[index - 1] : undefined;
   const palette = useOn ? context.colors.on : context.colors.off;
-  const color = palette[Math.floor(context.random() * palette.length)];
+  const color = custom ?? palette[Math.floor(context.random() * palette.length)];
 
   if (context.shape === 'polygon') {
     return {
@@ -57,18 +62,4 @@ export function shapeAt(context: LayoutContext, x: number, y: number, radius: nu
   }
 
   return { x, y, radius, color };
-}
-
-/**
- * @param circles circles already placed
- * @param candidate circle to test
- * @returns true when the candidate overlaps one of them
- */
-export function overlaps(circles: Circle[], candidate: Circle): boolean {
-  return circles.some((circle) => {
-    const dx = circle.x - candidate.x;
-    const dy = circle.y - candidate.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-    return distance < circle.radius + candidate.radius;
-  });
 }

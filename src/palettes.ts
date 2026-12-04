@@ -1,4 +1,10 @@
 import type { PaletteName } from './types';
+import { hueRing } from './colors';
+
+/**
+ * Farnsworth-Munsell D-15 ring, split into a warm and a cool half.
+ */
+const D15 = hueRing(16);
 
 /**
  * Built-in palettes. `on` is for circles inside the text.
@@ -15,5 +21,9 @@ export const PALETTES: Record<PaletteName, { on: string[]; off: string[] }> = {
   'monochrome': {
     on: ['#4a4a4a', '#5a5a5a', '#3d3d3d'],
     off: ['#d8d8d8', '#c4c4c4', '#eeeeee', '#b0b0b0'],
+  },
+  'd15': {
+    on: D15.slice(0, 8),
+    off: D15.slice(8),
   },
 };

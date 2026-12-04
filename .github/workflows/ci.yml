@@ -32,8 +32,5 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build
-        run: pnpm build
-
-      - name: Test
-        run: node --test test/*.test.cjs
+      - name: Check
+        run: pnpm check

@@ -3,7 +3,7 @@ const { mkdtemp, rm, stat } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { test } = require('node:test');
-const { IshiharaGenerator } = require('../dist/ishihara.js');
+const { IshiharaGenerator } = require('../dist/index.js');
 
 test('generates a non empty png', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'ishihara-'));

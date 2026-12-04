@@ -46,9 +46,15 @@
     "node": ">=18.17"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc",
     "test": "npm run build && node --test test/*.test.cjs",
     "example": "node examples/generate.js",
+    "example:targets": "node examples/targets.js",
+    "example:svg": "node examples/svg.js",
+    "example:image": "node examples/custom-image.js",
+    "bench": "node examples/benchmark.js",
+    "check": "npm run build && npm run lint && npm run test",
+    "coverage": "npm run build && node --test --experimental-test-coverage test/*.test.cjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },

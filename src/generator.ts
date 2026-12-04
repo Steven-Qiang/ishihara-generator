@@ -1,4 +1,4 @@
-import type { Circle, IshiharaOptions, LayoutContext, PlateShape, PlateStyle, SymbolShape } from './types';
+import type { Circle, IshiharaOptions, LayoutContext, PlateShape, PlateStyle, PlateTarget, SymbolShape } from './types';
 import { writeFile } from 'node:fs/promises';
 import { adjustSaturation } from './colors';
 import { classicLayout } from './layouts/classic';
@@ -10,6 +10,7 @@ import { stripesLayout } from './layouts/stripes';
 import { PALETTES } from './palettes';
 import { createRandom } from './random';
 import { renderPlate } from './render';
+import { renderPlateSvg } from './render-svg';
 import { createTextMask } from './text-mask';
 
 /**
@@ -43,6 +44,8 @@ export class IshiharaGenerator {
     text: string;
     symbol?: SymbolShape;
     tracing: boolean;
+    image?: string;
+    targets?: PlateTarget[];
     fontSize: number;
     fontPath?: string;
     backgroundColor: string;
@@ -80,6 +83,8 @@ export class IshiharaGenerator {
       text: options.text ?? '74',
       symbol: options.symbol,
       tracing: options.tracing ?? false,
+      image: options.image,
+      targets: options.targets,
       fontSize: options.fontSize ?? Math.min(width, height) / 3,
       fontPath: options.fontPath,
       backgroundColor: options.backgroundColor ?? '#ffffff',
@@ -107,6 +112,8 @@ export class IshiharaGenerator {
       text: this.options.text,
       symbol: this.options.symbol,
       tracing: this.options.tracing,
+      image: this.options.image,
+      targets: this.options.targets,
       fontSize: this.options.fontSize,
       fontPath: this.options.fontPath,
     });
@@ -121,10 +128,29 @@ export class IshiharaGenerator {
       random: this.random,
       shape: this.options.shape,
       invert: this.options.invert,
+      targetColors: this.options.targets?.map(target => target.color),
     };
 
     const layout = LAYOUTS[this.options.style];
+
+    if (!layout) {
+      throw new Error(`Unknown style: ${this.options.style}`);
+    }
+
     this.circles = layout(context, totalCircles);
+  }
+
+  /**
+   * Render the plate as SVG markup, without touching the disk.
+   * @returns SVG document
+   */
+  toSvg(): string {
+    return renderPlateSvg({
+      width: this.width,
+      height: this.height,
+      circles: this.circles,
+      backgroundColor: this.options.backgroundColor,
+    });
   }
 
   /**

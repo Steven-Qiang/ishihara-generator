@@ -37,6 +37,10 @@ Generate Ishihara colour blindness test plates, and see them the way colour blin
 | --------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | normal vision                                                         | `simulate --type deuteranopia`                                             | `--saturation 0.35`                                                        |
 
+| <img src="assets/palette-d15.png" width="200" alt="D-15 hue ring"> | <img src="assets/multi-target.png" width="200" alt="several targets"> | <img src="assets/custom-image.png" width="200" alt="custom image mask"> |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `--palette d15`                                                    | `targets: [...]`                                                      | `--image mask.svg`                                                      |
+
 The hidden plate reads only with a red-green deficiency. The tracing plate asks the subject to follow
 the curve instead of naming a digit.
 
@@ -57,10 +61,17 @@ npx ishihara-generator.js generate --text 42 --output plate.png
 npx ishihara-generator.js simulate --type deuteranopia --input plate.png --output seen.png
 ```
 
-| command    | options                                                                                                                                       |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `generate` | `--text`, `--symbol`, `--tracing`, `--size`, `--circles`, `--style`, `--shape`, `--palette`, `--invert`, `--saturation`, `--seed`, `--output` |
-| `simulate` | `--type` (`protanopia`, `deuteranopia`, `tritanopia`, `achromatopsia`), `--input`, `--output`                                                 |
+| command    | options                                                                                                                                                              |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `generate` | `--text`, `--symbol`, `--tracing`, `--image`, `--size`, `--circles`, `--style`, `--shape`, `--palette`, `--invert`, `--saturation`, `--format`, `--seed`, `--output` |
+| `set`      | `--count`, `--digits`, `--size`, `--circles`, `--style`, `--palette`, `--seed`, `--output`                                                                           |
+| `simulate` | `--type` (`protanopia`, `deuteranopia`, `tritanopia`, `achromatopsia`), `--input`, `--output`                                                                        |
+
+`set` writes a numbered set with one digit per plate, the way a printed edition ships 24 or 38 plates:
+
+```bash
+npx ishihara-generator.js set --count 10 --output ./plates
+```
 
 ## Usage
 
@@ -76,6 +87,51 @@ const generator = new IshiharaGenerator(width, height, {
 await generator.generate(1500);
 await generator.save('plate.png');
 ```
+
+## Targets
+
+Pass an array and every target carries its own position, size, rotation and colour:
+
+```js
+const generator = new IshiharaGenerator(1024, 1024, {
+  targets: [
+    { text: 'A', x: 0.32, y: 0.38, size: 0.32, rotation: 0.45, color: '#2f5f96' },
+    { symbol: 'star', x: 0.7, y: 0.64, size: 0.3, rotation: 0.2, color: '#e8734a' },
+    { image: './logo.png', x: 0.5, y: 0.85, size: 0.18 },
+  ],
+});
+```
+
+| field      | meaning                                                  |
+| ---------- | -------------------------------------------------------- |
+| `text`     | a string, drawn at the target centre                     |
+| `symbol`   | `circle`, `cross`, `triangle`, `square` or `star`        |
+| `image`    | a file whose bright pixels join the target               |
+| `x` / `y`  | centre, 0-1 of the canvas width and height               |
+| `size`     | bounding size, 0-1 of the shorter canvas side            |
+| `rotation` | radians, clockwise                                       |
+| `color`    | overrides the palette for the tiles covering this target |
+
+Coordinates are fractions, so the layout survives a canvas resize. When `targets` is set it overrides
+the single `text` / `symbol` / `image` / `tracing` settings.
+
+## SVG output
+
+Pass `--format svg` and the plate is written as vector markup instead of a bitmap:
+
+```bash
+npx ishihara-generator.js generate --text 74 --format svg --output plate.svg
+```
+
+```js
+const generator = new IshiharaGenerator(1024, 1024);
+await generator.generate(2000);
+
+const svg = generator.toSvg();
+```
+
+`renderPlateSvg({ width, height, circles, backgroundColor })` produces the same markup from a plain
+circle array, without touching the canvas.
 
 ## Colour blindness simulation
 
@@ -96,6 +152,8 @@ The transformation uses the Machado et al. (2009) matrices. It takes any PNG, no
 | `text`            | `string`                                                             | `'74'`                   | Text drawn into the plate                       |
 | `symbol`          | `'circle' \| 'cross' \| 'triangle' \| 'square' \| 'star'`            | none                     | Geometric target drawn instead of `text`        |
 | `tracing`         | `boolean`                                                            | `false`                  | Draw a tracing path instead of a target         |
+| `image`           | `string`                                                             | none                     | Image whose bright pixels become the target     |
+| `targets`         | `PlateTarget[]`                                                      | none                     | Several targets, each with its own placement    |
 | `fontSize`        | `number`                                                             | `min(width, height) / 3` | Font size in pixels                             |
 | `fontPath`        | `string`                                                             | none                     | Path to a font file, registered as `CustomFont` |
 | `backgroundColor` | `string`                                                             | `'#ffffff'`              | Canvas background as a CSS colour               |
@@ -126,11 +184,22 @@ or `achromatopsia`.
 
 ### Standalone modules
 
-The layouts, the palette math and the plate renderer are pure functions, usable without the class:
+Every export is a pure function or a plain value, usable without the class:
 
-```js
-const { classicLayout, createTextMask, renderPlate, adjustSaturation } = require('ishihara-generator.js');
-```
+| export                                                                                  | what it does                                             |
+| --------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `classicLayout` `gridLayout` `gradientLayout` `hexLayout` `ringsLayout` `stripesLayout` | place circles from a `LayoutContext`                     |
+| `createTextMask`                                                                        | rasterise text, a symbol, a path or an image into a mask |
+| `renderPlate`                                                                           | circles to a PNG buffer                                  |
+| `renderPlateSvg`                                                                        | circles to SVG markup                                    |
+| `adjustSaturation`                                                                      | scale a palette's saturation                             |
+| `hueRing`                                                                               | build an evenly spaced hue ring                          |
+| `createRandom`                                                                          | seeded random function                                   |
+| `drawSymbol` `drawTracingPath`                                                          | draw one shape on a 2D context                           |
+| `generatePlateSet`                                                                      | write a numbered set of plates                           |
+| `simulateColorBlindness`                                                                | rewrite an image as a deficiency sees it                 |
+| `PALETTES`                                                                              | the built-in palettes                                    |
+| `SpatialGrid`                                                                           | overlap index used by the random layouts                 |
 
 ## Which plate family this emulates
 
@@ -158,6 +227,12 @@ pnpm install
 pnpm build      # tsc -> dist/
 pnpm test       # build + node --test
 pnpm example    # regenerate assets/test_output.png
+pnpm example:targets   # several placed targets
+pnpm example:svg       # SVG output
+pnpm example:image     # custom image mask
+pnpm check      # build + lint + test
+pnpm coverage   # line and branch coverage
+pnpm bench      # layout timings at 1000 / 5000 / 10000 circles
 pnpm lint       # eslint
 ```
 
