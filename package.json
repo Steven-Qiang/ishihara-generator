@@ -2,36 +2,44 @@
   "name": "ishihara-generator.js",
   "version": "1.1.0",
   "packageManager": "pnpm@12.6.0",
-  "description": "基于 Node.js 的自定义内容石原氏色盲检测图生成器",
-  "author": "Steven-Qiang <https://github.com/Steven-Qiang>",
+  "description": "Generate Ishihara colour blindness test plates with custom text, palettes and canvas size.",
+  "author": "Steven-Qiang <git@qiangmou.ren>",
   "license": "MIT",
   "homepage": "https://github.com/Steven-Qiang/ishihara-generator",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Steven-Qiang/ishihara-generator.git"
   },
+  "bugs": {
+    "url": "https://github.com/Steven-Qiang/ishihara-generator/issues"
+  },
   "keywords": [
     "ishihara",
-    "generator",
-    "ishihara-generator",
-    "colorblindness"
+    "color-blindness",
+    "colorblindness",
+    "image-generation",
+    "canvas",
+    "generator"
   ],
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/ishihara.d.ts",
       "require": "./dist/ishihara.js",
       "default": "./dist/ishihara.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "main": "./dist/ishihara.js",
   "types": "./dist/ishihara.d.ts",
   "files": [
+    "LICENSE",
     "README.md",
     "README.zh-CN.md",
     "dist"
   ],
   "engines": {
-    "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+    "node": ">=18.17"
   },
   "scripts": {
     "build": "tsc",
@@ -52,5 +60,8 @@
     "eslint-plugin-format": "^2.0.1",
     "semantic-release": "^25.0.9",
     "typescript": "^5.7.2"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
