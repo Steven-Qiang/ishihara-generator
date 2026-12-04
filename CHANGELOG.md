@@ -1,3 +1,10 @@
+# [1.3.0](https://github.com/Steven-Qiang/ishihara-generator/compare/1.2.0...1.3.0) (2026-12-04)
+
+
+### Features
+
+* add six more symbol shapes for plate targets ([8be1072](https://github.com/Steven-Qiang/ishihara-generator/commit/8be10729bd28ed436f97062c6cf6ea6a9dde4df0))
+
 # [1.2.0](https://github.com/Steven-Qiang/ishihara-generator/compare/1.1.0...1.2.0) (2026-12-04)
 
 
