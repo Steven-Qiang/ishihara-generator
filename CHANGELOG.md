@@ -1,3 +1,10 @@
+## [1.3.1](https://github.com/Steven-Qiang/ishihara-generator/compare/1.3.0...1.3.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* ship browser bundles from dist instead of docs ([4905d97](https://github.com/Steven-Qiang/ishihara-generator/commit/4905d9765e4debf3c784e7e4f45b161ff38def91)), closes [#pages](https://github.com/Steven-Qiang/ishihara-generator/issues/pages)
+
 # [1.3.0](https://github.com/Steven-Qiang/ishihara-generator/compare/1.2.0...1.3.0) (2026-12-04)
 
 

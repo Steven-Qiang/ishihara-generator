@@ -1,6 +1,6 @@
 {
   "name": "ishihara-generator.js",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "packageManager": "pnpm@12.6.0",
   "description": "Generate Ishihara colour blindness test plates with custom text, palettes and canvas size.",
   "author": "Steven-Qiang <git@qiangmou.ren>",
