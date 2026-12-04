@@ -1,42 +1,55 @@
 {
   "name": "ishihara-generator.js",
-  "version": "1.0.1",
-  "description": "基于NodeJS的自定义内容石原氏色盲检测图生成器",
-  "main": "./dist/ishihara.js",
-  "exports": "./dist/ishihara.js",
-  "scripts": {
-    "build": "tsc",
-    "typedoc": "typedoc ./ishihara.ts"
+  "version": "1.1.0",
+  "description": "基于 Node.js 的自定义内容石原氏色盲检测图生成器",
+  "author": "Steven-Qiang <https://github.com/Steven-Qiang>",
+  "license": "MIT",
+  "homepage": "https://github.com/Steven-Qiang/ishihara-generator",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Steven-Qiang/ishihara-generator.git"
   },
-  "files": [
-    "dist"
-  ],
-  "typings": "./dist/ishihara.d.ts",
   "keywords": [
     "ishihara",
     "generator",
     "ishihara-generator",
     "colorblindness"
   ],
-  "author": "Steven-Xu <https://github.com/Steven-Qiang>",
-  "homepage": "https://github.com/Steven-Qiang/ishihara-generator",
-  "readme": "README.md",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Steven-Qiang/ishihara-generator.git"
+  "exports": {
+    ".": {
+      "types": "./dist/ishihara.d.ts",
+      "require": "./dist/ishihara.js",
+      "default": "./dist/ishihara.js"
+    }
   },
-  "license": "MIT",
-  "devDependencies": {
-    "@types/node": "^22.10.1",
-    "typedoc": "^0.27.3",
-    "typedoc-plugin-markdown": "^4.3.1",
-    "typescript": "^5.7.2"
-  },
-  "dependencies": {
-    "canvas": "^2.11.2",
-    "sharp": "^0.33.5"
-  },
+  "main": "./dist/ishihara.js",
+  "types": "./dist/ishihara.d.ts",
+  "files": [
+    "README.md",
+    "README.zh-CN.md",
+    "dist"
+  ],
   "engines": {
     "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "example": "node examples/generate.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^9.5.1",
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/git": "^10.0.1",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.8.1",
+    "eslint-plugin-format": "^2.0.1",
+    "semantic-release": "^25.0.9",
+    "typescript": "^5.7.2"
   }
 }
