@@ -1,3 +1,17 @@
+# [1.2.0](https://github.com/Steven-Qiang/ishihara-generator/compare/1.1.0...1.2.0) (2026-12-04)
+
+
+### Bug Fixes
+
+* complete the package manifest for publishing ([a53c6f9](https://github.com/Steven-Qiang/ishihara-generator/commit/a53c6f9653c23eadabd7e215823e08a5c2aa1e01))
+
+
+### Features
+
+* add browser build with a shared canvas platform ([c691819](https://github.com/Steven-Qiang/ishihara-generator/commit/c691819a8dca73b84b112e457dde2e02b5832191))
+* add geometric, tracing and graded plates ([770e6cf](https://github.com/Steven-Qiang/ishihara-generator/commit/770e6cf49962c01dcec0bfd6fea474f7df1b91b4))
+* add placed targets, D-15 palette and SVG output ([1321787](https://github.com/Steven-Qiang/ishihara-generator/commit/13217878329df2863e9d5e051cf6e8caad5f0e0d))
+
 # [1.1.0](https://github.com/Steven-Qiang/ishihara-generator/compare/1.0.1...1.1.0) (2026-12-04)
 
 
