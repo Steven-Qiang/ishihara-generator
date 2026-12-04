@@ -5,7 +5,7 @@
     "rootDir": "src",
     "module": "CommonJS",
     "moduleResolution": "Node",
-    "strictBindCallApply": true,
+    "types": ["node"],
     "strictNullChecks": false,
     "noFallthroughCasesInSwitch": true,
     "noImplicitAny": false,

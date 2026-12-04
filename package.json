@@ -24,18 +24,22 @@
   "sideEffects": false,
   "exports": {
     ".": {
-      "types": "./dist/ishihara.d.ts",
-      "require": "./dist/ishihara.js",
-      "default": "./dist/ishihara.js"
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./package.json": "./package.json"
   },
-  "main": "./dist/ishihara.js",
-  "types": "./dist/ishihara.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "ishihara": "./bin/ishihara.js"
+  },
   "files": [
     "LICENSE",
     "README.md",
     "README.zh-CN.md",
+    "bin",
     "dist"
   ],
   "engines": {

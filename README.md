@@ -5,11 +5,40 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-Generate Ishihara colour blindness test plates for any text, canvas size and font.
+Generate Ishihara colour blindness test plates, and see them the way colour blind people do.
 
-Circles are placed at random across the canvas and coloured from two palettes: the circles inside the
-text mask take the `ON` palette, everything else takes the `OFF` palette. A plate built this way reads
-differently for normal colour vision and for red-green colour blindness.
+## Gallery
+
+| <img src="assets/gallery-sb.png" width="256" alt="plate"> | <img src="assets/gallery-zh.png" width="256" alt="plate"> |
+| --------------------------------------------------------- | --------------------------------------------------------- |
+| `--text sb`                                               | `--text 傻逼`                                             |
+
+### Styles
+
+| <img src="assets/gallery-style-classic.png" width="200" alt="classic layout"> | <img src="assets/gallery-style-grid.png" width="200" alt="grid layout"> | <img src="assets/gallery-style-gradient.png" width="200" alt="gradient layout"> |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `--style classic`                                                             | `--style grid`                                                          | `--style gradient`                                                              |
+
+| <img src="assets/gallery-style-hex.png" width="200" alt="hex layout"> | <img src="assets/gallery-style-rings.png" width="200" alt="rings layout"> | <img src="assets/gallery-style-stripes.png" width="200" alt="stripes layout"> |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `--style hex`                                                         | `--style rings`                                                           | `--style stripes`                                                             |
+
+### Tile shapes and other options
+
+| <img src="assets/gallery-polygon.png" width="200" alt="polygon tiles"> | <img src="assets/gallery-blue-yellow.png" width="200" alt="blue-yellow palette"> | <img src="assets/gallery-monochrome.png" width="200" alt="monochrome palette"> |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `--shape polygon`                                                      | `--palette blue-yellow`                                                          | `--palette monochrome`                                                         |
+
+| <img src="assets/gallery-hidden.png" width="200" alt="hidden plate"> | <img src="assets/gallery-tracing.png" width="200" alt="tracing plate"> | <img src="assets/gallery-symbol.png" width="200" alt="symbol plate"> |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `--invert`                                                           | `--tracing`                                                            | `--symbol star`                                                      |
+
+| <img src="assets/gallery-normal.png" width="200" alt="normal vision"> | <img src="assets/gallery-deuteranopia.png" width="200" alt="deuteranopia"> | <img src="assets/gallery-saturation.png" width="200" alt="low saturation"> |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| normal vision                                                         | `simulate --type deuteranopia`                                             | `--saturation 0.35`                                                        |
+
+The hidden plate reads only with a red-green deficiency. The tracing plate asks the subject to follow
+the curve instead of naming a digit.
 
 ## Install
 
@@ -20,6 +49,18 @@ yarn add ishihara-generator.js
 # or
 pnpm i ishihara-generator.js
 ```
+
+## CLI
+
+```bash
+npx ishihara-generator.js generate --text 42 --output plate.png
+npx ishihara-generator.js simulate --type deuteranopia --input plate.png --output seen.png
+```
+
+| command    | options                                                                                                                                       |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `generate` | `--text`, `--symbol`, `--tracing`, `--size`, `--circles`, `--style`, `--shape`, `--palette`, `--invert`, `--saturation`, `--seed`, `--output` |
+| `simulate` | `--type` (`protanopia`, `deuteranopia`, `tritanopia`, `achromatopsia`), `--input`, `--output`                                                 |
 
 ## Usage
 
@@ -33,26 +74,41 @@ const generator = new IshiharaGenerator(width, height, {
 });
 
 await generator.generate(1500);
-await generator.save('output.png');
+await generator.save('plate.png');
 ```
 
-![output](assets/test_output.png)
+## Colour blindness simulation
+
+```js
+const { simulateColorBlindness } = require('ishihara-generator.js');
+
+await simulateColorBlindness('plate.png', 'seen.png', 'deuteranopia');
+```
+
+The transformation uses the Machado et al. (2009) matrices. It takes any PNG, not only plates.
 
 ## API
 
 ### `new IshiharaGenerator(width, height, options?)`
 
-| option            | type       | default                  | description                                     |
-| ----------------- | ---------- | ------------------------ | ----------------------------------------------- |
-| `text`            | `string`   | `'74'`                   | Text drawn into the plate                       |
-| `fontSize`        | `number`   | `min(width, height) / 3` | Font size in pixels                             |
-| `fontPath`        | `string`   | none                     | Path to a font file, registered as `CustomFont` |
-| `backgroundColor` | `string`   | `'#ffffff'`              | Canvas background listed as a CSS colour        |
-| `colors.on`       | `string[]` | warm orange              | Palette for circles inside the text             |
-| `colors.off`      | `string[]` | muted yellow-green       | Palette for all other circles                   |
-| `minRadius`       | `number`   | `(width + height) / 500` | Smallest circle radius                          |
-| `maxRadius`       | `number`   | `(width + height) / 180` | Largest circle radius                           |
-| `seed`            | `number`   | none                     | Fixed seed for reproducible output              |
+| option            | type                                                                 | default                  | description                                     |
+| ----------------- | -------------------------------------------------------------------- | ------------------------ | ----------------------------------------------- |
+| `text`            | `string`                                                             | `'74'`                   | Text drawn into the plate                       |
+| `symbol`          | `'circle' \| 'cross' \| 'triangle' \| 'square' \| 'star'`            | none                     | Geometric target drawn instead of `text`        |
+| `tracing`         | `boolean`                                                            | `false`                  | Draw a tracing path instead of a target         |
+| `fontSize`        | `number`                                                             | `min(width, height) / 3` | Font size in pixels                             |
+| `fontPath`        | `string`                                                             | none                     | Path to a font file, registered as `CustomFont` |
+| `backgroundColor` | `string`                                                             | `'#ffffff'`              | Canvas background as a CSS colour               |
+| `palette`         | `'classic' \| 'blue-yellow' \| 'monochrome'`                         | `'classic'`              | Built-in palette, ignored when `colors` is set  |
+| `colors.on`       | `string[]`                                                           | warm orange              | Palette for circles inside the text             |
+| `colors.off`      | `string[]`                                                           | muted yellow-green       | Palette for all other circles                   |
+| `style`           | `'classic' \| 'grid' \| 'gradient' \| 'hex' \| 'rings' \| 'stripes'` | `'classic'`              | Circle layout                                   |
+| `shape`           | `'dot' \| 'polygon'`                                                 | `'dot'`                  | Background tile shape                           |
+| `invert`          | `boolean`                                                            | `false`                  | Swap the palettes, for hidden plates            |
+| `saturation`      | `number`                                                             | `1`                      | Scale palette saturation, for graded difficulty |
+| `minRadius`       | `number`                                                             | `(width + height) / 500` | Smallest circle radius                          |
+| `maxRadius`       | `number`                                                             | `(width + height) / 180` | Largest circle radius                           |
+| `seed`            | `number`                                                             | none                     | Fixed seed for reproducible output              |
 
 ### `generate(totalCircles?)`
 
@@ -62,6 +118,34 @@ times before it is dropped, so the final count is usually lower than the request
 ### `save(outputPath)`
 
 Writes the plate as a PNG file.
+
+### `simulateColorBlindness(inputPath, outputPath, type)`
+
+Reads an image and writes the version seen through `type`: `protanopia`, `deuteranopia`, `tritanopia`
+or `achromatopsia`.
+
+### Standalone modules
+
+The layouts, the palette math and the plate renderer are pure functions, usable without the class:
+
+```js
+const { classicLayout, createTextMask, renderPlate, adjustSaturation } = require('ishihara-generator.js');
+```
+
+## Which plate family this emulates
+
+| what you get                 | plate family it emulates          | option             |
+| ---------------------------- | --------------------------------- | ------------------ |
+| round dot background         | Ishihara, Stilling, Velhagen, TMC | `shape: 'dot'`     |
+| irregular polygon background | 俞自萍                            | `shape: 'polygon'` |
+| digits                       | Ishihara, TMC, 俞自萍             | `text: '42'`       |
+| geometric target             | HRR, Waggoner                     | `symbol`           |
+| tracing lines                | Ishihara                          | `tracing: true`    |
+| hidden plates                | Ishihara                          | `invert: true`     |
+| graded difficulty            | HRR, TMC                          | `saturation`       |
+
+See [docs/colour-vision-tests.md](docs/colour-vision-tests.md) for the full comparison of the plate
+families this is based on.
 
 ## Requirements
 
@@ -73,6 +157,7 @@ Node.js `^18.17.0 || ^20.3.0 || >=21.0.0`
 pnpm install
 pnpm build      # tsc -> dist/
 pnpm test       # build + node --test
+pnpm example    # regenerate assets/test_output.png
 pnpm lint       # eslint
 ```
 
