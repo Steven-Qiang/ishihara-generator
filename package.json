@@ -25,12 +25,20 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "browser": "./docs/ishihara-generator.mjs",
       "require": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./docs/ishihara-generator.d.ts",
+      "import": "./docs/ishihara-generator.mjs",
+      "default": "./docs/ishihara-generator.js"
     },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
+  "unpkg": "./docs/ishihara-generator.js",
+  "jsdelivr": "./docs/ishihara-generator.js",
   "types": "./dist/index.d.ts",
   "bin": {
     "ishihara": "./bin/ishihara.js"
@@ -40,20 +48,25 @@
     "README.md",
     "README.zh-CN.md",
     "bin",
-    "dist"
+    "dist",
+    "docs/colour-vision-tests.md",
+    "docs/ishihara-generator.d.ts",
+    "docs/ishihara-generator.js",
+    "docs/ishihara-generator.mjs"
   ],
   "engines": {
     "node": ">=18.17"
   },
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc",
+    "build:browser": "node esbuild.config.mjs",
     "test": "npm run build && node --test test/*.test.cjs",
     "example": "node examples/generate.js",
     "example:targets": "node examples/targets.js",
     "example:svg": "node examples/svg.js",
     "example:image": "node examples/custom-image.js",
     "bench": "node examples/benchmark.js",
-    "check": "npm run build && npm run lint && npm run test",
+    "check": "npm run build && npm run build:browser && npm run lint && npm run test",
     "coverage": "npm run build && node --test --experimental-test-coverage test/*.test.cjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
@@ -66,6 +79,7 @@
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/git": "^10.0.1",
     "@types/node": "^24.19.4",
+    "esbuild": "^0.28.2",
     "eslint": "^10.8.1",
     "eslint-plugin-format": "^2.0.1",
     "semantic-release": "^25.0.9",

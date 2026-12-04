@@ -1,5 +1,5 @@
 import type { Circle } from './types';
-import { createCanvas } from '@napi-rs/canvas';
+import { createCanvas } from './canvas';
 
 /**
  * Render settings.

@@ -1,6 +1,6 @@
 import type { SKRSContext2D } from '@napi-rs/canvas';
 import type { PlateTarget, SymbolShape } from './types';
-import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
+import { createCanvas, GlobalFonts, loadImage } from './canvas';
 import { drawSymbol, drawTracingPath } from './symbols';
 
 /**

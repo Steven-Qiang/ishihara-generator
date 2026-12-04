@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ishihara-generator · live demo</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fafafa;
+    --panel: #ffffff;
+    --line: #e3e3e3;
+    --ink: #1c1c1c;
+    --muted: #6b6b6b;
+    --accent: #d9542b;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141414;
+      --panel: #1d1d1d;
+      --line: #2f2f2f;
+      --ink: #ededed;
+      --muted: #9a9a9a;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  aside {
+    padding: 20px;
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+  }
+
+  h1 small {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  input[type="text"], select {
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  input[type="range"] { width: 100%; }
+
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+
+  .check {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+  }
+
+  button {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  main {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+
+  canvas {
+    max-width: min(78vh, 100%);
+    max-height: 78vh;
+    width: auto;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 8px 40px rgb(0 0 0 / 12%);
+  }
+
+  footer {
+    margin-top: auto;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<aside>
+  <h1>ishihara-generator<small>colour blindness test plate generator</small></h1>
+
+  <label>Text
+    <input id="text" type="text" value="74" maxlength="6">
+  </label>
+
+  <div class="row">
+    <label>Layout
+      <select id="style">
+        <option value="classic">classic</option>
+        <option value="grid">grid</option>
+        <option value="gradient">gradient</option>
+        <option value="hex">hex</option>
+        <option value="rings">rings</option>
+        <option value="stripes">stripes</option>
+      </select>
+    </label>
+    <label>Palette
+      <select id="palette">
+        <option value="classic">classic</option>
+        <option value="blue-yellow">blue-yellow</option>
+        <option value="monochrome">monochrome</option>
+        <option value="d15">d15</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="row">
+    <label>Shape
+      <select id="shape">
+        <option value="dot">dot</option>
+        <option value="polygon">polygon</option>
+      </select>
+    </label>
+    <label>Size
+      <select id="size">
+        <option value="384">384</option>
+        <option value="512" selected>512</option>
+        <option value="768">768</option>
+        <option value="1024">1024</option>
+      </select>
+    </label>
+  </div>
+
+  <label>Saturation <output id="saturation-value">1.00</output>
+    <input id="saturation" type="range" min="0.1" max="1" step="0.05" value="1">
+  </label>
+
+  <label class="check">
+    <input id="invert" type="checkbox"> hidden plate (invert palette)
+  </label>
+
+  <div class="row">
+    <button id="generate" class="primary">Generate</button>
+    <button id="download-png">PNG</button>
+    <button id="download-svg">SVG</button>
+  </div>
+
+  <footer>
+    Renders with the published package · <a href="https://github.com/Steven-Qiang/ishihara-generator">source</a>
+  </footer>
+</aside>
+
+<main>
+  <canvas id="plate" width="512" height="512"></canvas>
+</main>
+
+<script src="ishihara-generator.js"></script>
+<script>
+const { buildPlate } = window.Ishihara;
+
+const state = {
+  text: '74',
+  style: 'classic',
+  palette: 'classic',
+  shape: 'dot',
+  size: 512,
+  saturation: 1,
+  invert: false,
+  seed: 1,
+};
+
+const canvas = document.getElementById('plate');
+const context = canvas.getContext('2d');
+let currentCircles = [];
+let currentSize = 512;
+
+function draw(circles, size) {
+  canvas.width = size;
+  canvas.height = size;
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, size, size);
+
+  for (const circle of circles) {
+    context.beginPath();
+
+    if (circle.sides > 2) {
+      for (let i = 0; i < circle.sides; i++) {
+        const angle = circle.rotation + (i / circle.sides) * Math.PI * 2;
+        const x = circle.x + Math.cos(angle) * circle.radius;
+        const y = circle.y + Math.sin(angle) * circle.radius;
+        if (i === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
+      context.closePath();
+    } else {
+      context.arc(circle.x, circle.y, circle.radius, 0, Math.PI * 2);
+    }
+
+    context.fillStyle = circle.color;
+    context.fill();
+  }
+}
+
+function toSvg(circles, size) {
+  const parts = [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">`,
+    `  <rect width="${size}" height="${size}" fill="#ffffff"/>`,
+  ];
+
+  for (const circle of circles) {
+    if (circle.sides > 2) {
+      const points = [];
+      for (let i = 0; i < circle.sides; i++) {
+        const angle = circle.rotation + (i / circle.sides) * Math.PI * 2;
+        points.push(`${(circle.x + Math.cos(angle) * circle.radius).toFixed(2)},${(circle.y + Math.sin(angle) * circle.radius).toFixed(2)}`);
+      }
+      parts.push(`  <polygon points="${points.join(' ')}" fill="${circle.color}"/>`);
+    } else {
+      parts.push(`  <circle cx="${circle.x.toFixed(2)}" cy="${circle.y.toFixed(2)}" r="${circle.radius.toFixed(2)}" fill="${circle.color}"/>`);
+    }
+  }
+
+  parts.push('</svg>');
+  return parts.join('\n');
+}
+
+async function generate() {
+  currentCircles = await buildPlate({
+    width: state.size,
+    height: state.size,
+    text: state.text,
+    style: state.style,
+    palette: state.palette,
+    shape: state.shape,
+    saturation: state.saturation,
+    invert: state.invert,
+    seed: state.seed,
+    circles: 1600,
+  });
+
+  currentSize = state.size;
+  draw(currentCircles, state.size);
+  state.seed += 1;
+}
+
+function download(blob, name) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+document.getElementById('text').addEventListener('input', (event) => {
+  state.text = event.target.value;
+});
+document.getElementById('style').addEventListener('change', (event) => {
+  state.style = event.target.value;
+});
+document.getElementById('palette').addEventListener('change', (event) => {
+  state.palette = event.target.value;
+});
+document.getElementById('shape').addEventListener('change', (event) => {
+  state.shape = event.target.value;
+});
+document.getElementById('size').addEventListener('change', (event) => {
+  state.size = Number(event.target.value);
+});
+document.getElementById('saturation').addEventListener('input', (event) => {
+  state.saturation = Number(event.target.value);
+  document.getElementById('saturation-value').textContent = state.saturation.toFixed(2);
+});
+document.getElementById('invert').addEventListener('change', (event) => {
+  state.invert = event.target.checked;
+});
+document.getElementById('generate').addEventListener('click', generate);
+
+document.getElementById('download-png').addEventListener('click', () => {
+  canvas.toBlob((blob) => download(blob, 'plate.png'), 'image/png');
+});
+
+document.getElementById('download-svg').addEventListener('click', () => {
+  download(new Blob([toSvg(currentCircles, currentSize)], { type: 'image/svg+xml' }), 'plate.svg');
+});
+
+generate();
+</script>
+</body>
+</html>

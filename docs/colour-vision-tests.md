@@ -99,6 +99,7 @@ and a cool half.
 | custom artwork | none of the printed sets, added for fun | `image: './mask.png'` |
 | several placed targets | none of the printed sets | `targets: [{ text, symbol, image, x, y, size, rotation, color }]` |
 | vector output | none of the printed sets, for print and scaling | `--format svg` / `toSvg()` |
+| browser build | none of the printed sets, for the live demo | `buildPlate()` in the bundle |
 | tracing lines | Ishihara | `tracing: true` |
 | hidden plates | Ishihara | `invert: true` |
 | graded difficulty | HRR, TMC | `saturation: 0.2` to `1` |

@@ -5,6 +5,8 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
+[**Live demo**](https://steven-qiang.github.io/ishihara-generator/) · generate plates in the browser, no install
+
 Generate Ishihara colour blindness test plates, and see them the way colour blind people do.
 
 ## Gallery
@@ -133,6 +135,40 @@ const svg = generator.toSvg();
 `renderPlateSvg({ width, height, circles, backgroundColor })` produces the same markup from a plain
 circle array, without touching the canvas.
 
+## Browser
+
+The package ships a browser bundle, built from the same layout, palette and colour code the Node entry
+uses:
+
+```html
+<script src="https://unpkg.com/ishihara-generator.js/docs/ishihara-generator.js"></script>
+<script>
+  const circles = await Ishihara.buildPlate({
+    width: 512,
+    height: 512,
+    text: '42',
+    style: 'hex',
+    palette: 'd15',
+  });
+
+  const canvas = document.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  for (const circle of circles) {
+    ctx.beginPath();
+    ctx.arc(circle.x, circle.y, circle.radius, 0, Math.PI * 2);
+    ctx.fillStyle = circle.color;
+    ctx.fill();
+  }
+</script>
+```
+
+The bundle exposes `buildPlate()`, the six layout functions and the built-in palettes. It returns the
+circle array and leaves drawing to the page, so the browser and Node runs share one implementation of
+the mask, layout, palette and colour maths.
+
+`unpkg` and `jsdelivr` point at this file, so a bare `https://unpkg.com/ishihara-generator.js` resolves
+to the bundle. Rebuild it with `pnpm build:browser`; `pnpm check` rebuilds it too.
+
 ## Colour blindness simulation
 
 ```js
@@ -157,7 +193,7 @@ The transformation uses the Machado et al. (2009) matrices. It takes any PNG, no
 | `fontSize`        | `number`                                                             | `min(width, height) / 3` | Font size in pixels                             |
 | `fontPath`        | `string`                                                             | none                     | Path to a font file, registered as `CustomFont` |
 | `backgroundColor` | `string`                                                             | `'#ffffff'`              | Canvas background as a CSS colour               |
-| `palette`         | `'classic' \| 'blue-yellow' \| 'monochrome'`                         | `'classic'`              | Built-in palette, ignored when `colors` is set  |
+| `palette`         | `'classic' \| 'blue-yellow' \| 'monochrome' \| 'd15'`                | `'classic'`              | Built-in palette, ignored when `colors` is set  |
 | `colors.on`       | `string[]`                                                           | warm orange              | Palette for circles inside the text             |
 | `colors.off`      | `string[]`                                                           | muted yellow-green       | Palette for all other circles                   |
 | `style`           | `'classic' \| 'grid' \| 'gradient' \| 'hex' \| 'rings' \| 'stripes'` | `'classic'`              | Circle layout                                   |

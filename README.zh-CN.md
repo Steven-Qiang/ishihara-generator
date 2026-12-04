@@ -5,6 +5,8 @@
 
 [English](README.md) | **简体中文**
 
+[**在线演示**](https://steven-qiang.github.io/ishihara-generator/) · 在浏览器里直接生成，不用安装
+
 生成石原氏色盲检测图，并看到色盲眼中的效果。
 
 ## 效果展示
@@ -124,6 +126,38 @@ const svg = generator.toSvg();
 
 `renderPlateSvg({ width, height, circles, backgroundColor })` 用同一个圆数组直接产出标记，不经过 canvas。
 
+## 浏览器
+
+包内附带浏览器 bundle，与 Node 入口共用同一套布局、色板与颜色代码：
+
+```html
+<script src="https://unpkg.com/ishihara-generator.js/docs/ishihara-generator.js"></script>
+<script>
+  const circles = await Ishihara.buildPlate({
+    width: 512,
+    height: 512,
+    text: '42',
+    style: 'hex',
+    palette: 'd15',
+  });
+
+  const canvas = document.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  for (const circle of circles) {
+    ctx.beginPath();
+    ctx.arc(circle.x, circle.y, circle.radius, 0, Math.PI * 2);
+    ctx.fillStyle = circle.color;
+    ctx.fill();
+  }
+</script>
+```
+
+bundle 暴露 `buildPlate()`、六个布局函数与内置色板。它只返回圆数组，绘制交给页面，所以浏览器与
+Node 共用同一份遮罩、布局、色板与颜色计算。
+
+`unpkg` 与 `jsdelivr` 字段指向这个文件，所以 `https://unpkg.com/ishihara-generator.js` 会直接解析到
+bundle。重新打包用 `pnpm build:browser`，`pnpm check` 也会一并重建。
+
 ## 色盲模拟
 
 ```js
@@ -148,7 +182,7 @@ await simulateColorBlindness('plate.png', 'seen.png', 'deuteranopia');
 | `fontSize`        | `number`                                                             | `min(width, height) / 3` | 字号，单位像素                    |
 | `fontPath`        | `string`                                                             | 无                       | 字体文件路径，注册为 `CustomFont` |
 | `backgroundColor` | `string`                                                             | `'#ffffff'`              | 画布背景色，CSS 颜色字符串        |
-| `palette`         | `'classic' \| 'blue-yellow' \| 'monochrome'`                         | `'classic'`              | 内置色板，设置了 `colors` 时忽略  |
+| `palette`         | `'classic' \| 'blue-yellow' \| 'monochrome' \| 'd15'`                | `'classic'`              | 内置色板，设置了 `colors` 时忽略  |
 | `colors.on`       | `string[]`                                                           | 暖橙                     | 落在文字上的圆的色板              |
 | `colors.off`      | `string[]`                                                           | 淡黄绿                   | 其余圆的色板                      |
 | `style`           | `'classic' \| 'grid' \| 'gradient' \| 'hex' \| 'rings' \| 'stripes'` | `'classic'`              | 圆的排布方式                      |

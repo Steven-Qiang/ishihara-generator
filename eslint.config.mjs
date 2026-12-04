@@ -26,4 +26,11 @@ export default antfu(
       ],
     },
   },
+  {
+    files: ['**/*.md'],
+    rules: {
+      'style/no-multiple-empty-lines': 'off',
+      'format/prettier': 'off',
+    },
+  },
 );
