@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ishihara-generator · live demo</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f6f7;
+    --panel: #ffffff;
+    --line: #e2e2e2;
+    --ink: #1c1c1c;
+    --muted: #6b6b6b;
+    --accent: #d9542b;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131313;
+      --panel: #1c1c1c;
+      --line: #2e2e2e;
+      --ink: #ededed;
+      --muted: #9a9a9a;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    background: var(--bg);
+    color: var(--ink);
+    font: 13px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  aside {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  .head { padding: 16px 18px 10px; }
+
+  h1 { margin: 0; font-size: 17px; letter-spacing: -0.01em; }
+  h1 small { display: block; margin-top: 3px; font-size: 11px; font-weight: 400; color: var(--muted); }
+
+  .scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 6px 18px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .actions {
+    flex-shrink: 0;
+    padding: 10px 18px 14px;
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .scroll > * { min-width: 0; }
+
+  fieldset {
+    margin: 0;
+    padding: 0 0 12px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  fieldset:last-of-type { border-bottom: 0; padding-bottom: 0; }
+
+  legend {
+    padding: 0;
+    margin-bottom: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  label.inline { flex-direction: row; align-items: center; gap: 7px; color: var(--ink); font-size: 12px; }
+
+  input[type="text"], input[type="number"], select {
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    min-width: 0;
+  }
+
+  input[type="range"] { width: 100%; }
+  input[type="color"] { padding: 2px; height: 30px; width: 100%; }
+  input[type="file"] { font-size: 10px; color: var(--muted); }
+
+  .row { display: flex; gap: 7px; }
+  .row > * { flex: 1; min-width: 0; }
+
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+
+  .seg button {
+    flex: 1;
+    padding: 5px 6px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--muted);
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .seg button[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+
+  button.act {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button.act:hover { border-color: var(--accent); }
+  button.act.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.act.tiny { padding: 3px 7px; font-size: 11px; }
+
+  main { display: flex; flex-direction: column; gap: 16px; padding: 20px; overflow-y: auto; height: 100vh; }
+
+  .stage { display: grid; place-items: center; flex: 1; }
+
+  canvas#plate {
+    max-width: min(62vh, 100%);
+    max-height: 62vh;
+    width: auto;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 6px 30px rgb(0 0 0 / 12%);
+  }
+
+  .vision { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  .vision figure { margin: 0; display: flex; flex-direction: column; gap: 5px; }
+  .vision figcaption { font-size: 10px; color: var(--muted); text-align: center; }
+
+  .vision canvas {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 10%);
+  }
+
+  .hint { font-size: 11px; color: var(--muted); margin: 0; }
+
+  .targets { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+  .target {
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .target-head { display: flex; align-items: center; gap: 6px; }
+
+  .target-head .index {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: var(--line);
+    color: var(--ink);
+    font-size: 10px;
+  }
+
+  .target-head select { flex: 1; min-width: 0; }
+  .target-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; min-width: 0; }
+  .target-fields label { min-width: 0; }
+  .target-fields input,
+  .target-fields select { width: 100%; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<aside>
+  <div class="head">
+    <h1>ishihara-generator<small>colour blindness test plate generator</small></h1>
+  </div>
+
+  <div class="scroll">
+    <fieldset>
+      <legend>Target</legend>
+      <div class="seg" id="target-kind">
+        <button type="button" data-kind="text" aria-pressed="true">Text</button>
+        <button type="button" data-kind="symbol" aria-pressed="false">Symbol</button>
+        <button type="button" data-kind="tracing" aria-pressed="false">Tracing</button>
+        <button type="button" data-kind="image" aria-pressed="false">Image</button>
+        <button type="button" data-kind="targets" aria-pressed="false">Targets</button>
+      </div>
+
+      <label id="row-text">Text
+        <input id="text" type="text" value="74" maxlength="8">
+      </label>
+
+      <label id="row-symbol" hidden>Symbol
+        <select id="symbol">
+          <option value="circle">circle</option>
+          <option value="cross">cross</option>
+          <option value="triangle">triangle</option>
+          <option value="square">square</option>
+          <option value="pentagon">pentagon</option>
+          <option value="hexagon">hexagon</option>
+          <option value="diamond">diamond</option>
+          <option value="ring">ring</option>
+          <option value="arrow">arrow</option>
+          <option value="heart">heart</option>
+          <option value="star" selected>star</option>
+        </select>
+      </label>
+
+      <label id="row-image" hidden>Image
+        <input id="image" type="file" accept="image/*">
+      </label>
+
+      <div id="row-targets" hidden>
+        <div class="targets" id="target-list"></div>
+        <button id="add-target" class="act" type="button" style="margin-top:6px;width:100%">+ Add target</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Layout</legend>
+      <div class="row">
+        <label>Style
+          <select id="style">
+            <option value="classic">classic</option>
+            <option value="grid">grid</option>
+            <option value="gradient">gradient</option>
+            <option value="hex">hex</option>
+            <option value="rings">rings</option>
+            <option value="stripes">stripes</option>
+          </select>
+        </label>
+        <label>Shape
+          <select id="shape">
+            <option value="dot">dot</option>
+            <option value="polygon">polygon</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="row">
+        <label>Size
+          <select id="size">
+            <option value="384">384</option>
+            <option value="512" selected>512</option>
+            <option value="768">768</option>
+            <option value="1024">1024</option>
+          </select>
+        </label>
+        <label>Seed
+          <input id="seed" type="number" value="1" min="0" step="1">
+        </label>
+      </div>
+
+      <label>Circles <output id="circles-out">2000</output>
+        <input id="circles" type="range" min="200" max="6000" step="100" value="2000">
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Type &amp; colour</legend>
+      <label>Custom font
+        <input id="font-file" type="file" accept=".ttf,.otf,.woff,.woff2">
+      </label>
+      <p class="hint" id="font-state">system default</p>
+
+      <label>Font size <output id="font-out">auto</output>
+        <input id="font-size" type="range" min="0" max="100" step="1" value="0">
+      </label>
+
+      <label>Palette
+        <select id="palette">
+          <option value="classic">classic</option>
+          <option value="blue-yellow">blue-yellow</option>
+          <option value="monochrome">monochrome</option>
+          <option value="d15">d15</option>
+        </select>
+      </label>
+
+      <label>Saturation <output id="sat-out">1.00</output>
+        <input id="saturation" type="range" min="0.1" max="1" step="0.05" value="1">
+      </label>
+
+      <div class="row">
+        <label>Background
+          <input id="background" type="color" value="#ffffff">
+        </label>
+        <label class="inline" style="justify-content:center">
+          <input id="invert" type="checkbox"> hidden
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Radius</legend>
+      <label>Min <output id="min-out">2.05</output>
+        <input id="min-radius" type="range" min="0" max="100" step="1" value="0">
+      </label>
+      <label>Max <output id="max-out">5.69</output>
+        <input id="max-radius" type="range" min="0" max="100" step="1" value="0">
+      </label>
+    </fieldset>
+  </div>
+
+  <div class="actions">
+    <div class="row">
+      <button id="generate" class="act primary" type="button">New plate</button>
+      <button id="reset" class="act" type="button">Reset</button>
+    </div>
+    <div class="row">
+      <button id="download-png" class="act" type="button">PNG</button>
+      <button id="download-svg" class="act" type="button">SVG</button>
+      <button id="copy-json" class="act" type="button">JSON</button>
+    </div>
+  </div>
+</aside>
+
+<main>
+  <div class="stage">
+    <canvas id="plate" width="512" height="512"></canvas>
+  </div>
+
+  <div class="vision">
+    <figure><canvas id="vision-normal"></canvas><figcaption>normal</figcaption></figure>
+    <figure><canvas id="vision-protanopia"></canvas><figcaption>protanopia</figcaption></figure>
+    <figure><canvas id="vision-deuteranopia"></canvas><figcaption>deuteranopia</figcaption></figure>
+    <figure><canvas id="vision-tritanopia"></canvas><figcaption>tritanopia</figcaption></figure>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="ishihara-generator.js"></script>
+<script>
+const { buildPlate } = window.Ishihara;
+
+const MATRICES = {
+  protanopia: [
+    [0.152286, 1.052583, -0.204868],
+    [0.114503, 0.786281, 0.099216],
+    [-0.003882, -0.048116, 1.051998],
+  ],
+  deuteranopia: [
+    [0.367322, 0.860646, -0.227968],
+    [0.280085, 0.672501, 0.047413],
+    [-0.011820, 0.042940, 0.968881],
+  ],
+  tritanopia: [
+    [1.255528, -0.076749, -0.178779],
+    [-0.078411, 0.930809, 0.147602],
+    [0.004733, 0.691367, 0.303900],
+  ],
+};
+
+const SYMBOLS = ['circle', 'cross', 'triangle', 'square', 'pentagon', 'hexagon', 'diamond', 'star', 'ring', 'arrow', 'heart'];
+
+const DEFAULTS = {
+  kind: 'text',
+  text: '74',
+  symbol: 'star',
+  style: 'classic',
+  shape: 'dot',
+  size: 512,
+  seed: 1,
+  circles: 2000,
+  fontSize: 0,
+  palette: 'classic',
+  saturation: 1,
+  background: '#ffffff',
+  invert: false,
+  minRadius: 0,
+  maxRadius: 0,
+  fontPath: '',
+  targets: [
+    { text: 'A', x: 0.32, y: 0.38, size: 0.3, rotation: 0.45, color: '#2f5f96' },
+    { symbol: 'star', x: 0.7, y: 0.64, size: 0.28, rotation: 0.2, color: '#e8734a' },
+  ],
+};
+
+const state = JSON.parse(JSON.stringify(DEFAULTS));
+let imageDataUrl;
+let currentCircles = [];
+let currentSize = 512;
+let pending;
+
+/**
+ * @param {string} id element id
+ * @returns {HTMLElement}
+ */
+const el = id => document.getElementById(id);
+
+const canvas = el('plate');
+const context = canvas.getContext('2d');
+
+/**
+ * @param {string} message short status text
+ */
+function toast(message) {
+  const node = el('toast');
+  node.textContent = message;
+  node.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => node.classList.remove('show'), 1600);
+}
+
+/**
+ * @param {CanvasRenderingContext2D} ctx target context
+ * @param {object[]} circles circles from buildPlate
+ * @param {number} size canvas side
+ */
+function draw(ctx, circles, size) {
+  ctx.canvas.width = size;
+  ctx.canvas.height = size;
+  ctx.fillStyle = state.background;
+  ctx.fillRect(0, 0, size, size);
+
+  for (const circle of circles) {
+    ctx.beginPath();
+
+    if (circle.sides > 2) {
+      for (let i = 0; i < circle.sides; i++) {
+        const angle = circle.rotation + (i / circle.sides) * Math.PI * 2;
+        const x = circle.x + Math.cos(angle) * circle.radius;
+        const y = circle.y + Math.sin(angle) * circle.radius;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+    } else {
+      ctx.arc(circle.x, circle.y, circle.radius, 0, Math.PI * 2);
+    }
+
+    ctx.fillStyle = circle.color;
+    ctx.fill();
+  }
+}
+
+/**
+ * @param {string} type deficiency to apply
+ */
+function renderVision(type) {
+  const target = el(`vision-${type}`);
+  const ctx = target.getContext('2d');
+
+  target.width = 256;
+  target.height = 256;
+  ctx.drawImage(canvas, 0, 0, target.width, target.height);
+
+  if (type === 'normal') {
+    return;
+  }
+
+  const matrix = MATRICES[type];
+  const frame = ctx.getImageData(0, 0, target.width, target.height);
+  const data = frame.data;
+
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+
+    data[i] = Math.max(0, Math.min(255, Math.round(matrix[0][0] * r + matrix[0][1] * g + matrix[0][2] * b)));
+    data[i + 1] = Math.max(0, Math.min(255, Math.round(matrix[1][0] * r + matrix[1][1] * g + matrix[1][2] * b)));
+    data[i + 2] = Math.max(0, Math.min(255, Math.round(matrix[2][0] * r + matrix[2][1] * g + matrix[2][2] * b)));
+  }
+
+  ctx.putImageData(frame, 0, 0);
+}
+
+/**
+ * @returns {object} buildPlate options for the current state
+ */
+function plateOptions() {
+  const options = {
+    width: state.size,
+    height: state.size,
+    style: state.style,
+    shape: state.shape,
+    palette: state.palette,
+    saturation: state.saturation,
+    backgroundColor: state.background,
+    invert: state.invert,
+    seed: state.seed,
+    circles: state.circles,
+  };
+
+  if (state.fontPath) {
+    options.fontPath = state.fontPath;
+  }
+
+  if (state.fontSize > 0) {
+    options.fontSize = state.size * (state.fontSize / 100);
+  }
+
+  if (state.minRadius > 0) {
+    options.minRadius = state.size * (state.minRadius / 100);
+  }
+
+  if (state.maxRadius > 0) {
+    options.maxRadius = state.size * (state.maxRadius / 100);
+  }
+
+  if (state.kind === 'text') {
+    options.text = state.text;
+  } else if (state.kind === 'symbol') {
+    options.symbol = state.symbol;
+  } else if (state.kind === 'tracing') {
+    options.tracing = true;
+  } else if (state.kind === 'image') {
+    options.image = imageDataUrl;
+  } else if (state.kind === 'targets') {
+    options.targets = state.targets;
+  }
+
+  return options;
+}
+
+async function generate() {
+  clearTimeout(pending);
+
+  try {
+    currentCircles = await buildPlate(plateOptions());
+  } catch (error) {
+    toast(error.message);
+    return;
+  }
+
+  currentSize = state.size;
+  draw(context, currentCircles, state.size);
+
+  for (const type of ['normal', 'protanopia', 'deuteranopia', 'tritanopia']) {
+    renderVision(type);
+  }
+}
+
+/**
+ * Redraw with the current seed, used whenever a control changes.
+ */
+function refresh() {
+  clearTimeout(pending);
+  pending = setTimeout(generate, 220);
+}
+
+/**
+ * Ask for a different plate, keeping the current settings.
+ */
+function newPlate() {
+  state.seed += 1;
+  el('seed').value = String(state.seed);
+  generate();
+}
+
+/**
+ * @param {string} kind target kind
+ */
+function setKind(kind) {
+  state.kind = kind;
+
+  for (const button of document.querySelectorAll('#target-kind button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.kind === kind));
+  }
+
+  for (const name of ['text', 'symbol', 'image', 'targets']) {
+    el(`row-${name}`).hidden = name !== kind;
+  }
+}
+
+/**
+ * Build one row of the visual targets editor.
+ * @param {object} target target settings
+ * @param {number} index position in the list
+ * @returns {HTMLElement} row element
+ */
+function targetRow(target, index) {
+  const row = document.createElement('div');
+  row.className = 'target';
+
+  const head = document.createElement('div');
+  head.className = 'target-head';
+
+  const badge = document.createElement('span');
+  badge.className = 'index';
+  badge.textContent = String(index + 1);
+
+  const kind = document.createElement('select');
+  for (const value of ['text', 'symbol', 'image']) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = value;
+    kind.append(option);
+  }
+  kind.value = target.image ? 'image' : target.symbol ? 'symbol' : 'text';
+
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'act tiny';
+  remove.textContent = '✕';
+  remove.title = 'remove target';
+  remove.addEventListener('click', () => {
+    state.targets.splice(index, 1);
+    renderTargets();
+    generate();
+  });
+
+  head.append(badge, kind, remove);
+
+  const content = document.createElement('div');
+  content.className = 'row';
+
+  const buildContent = () => {
+    content.replaceChildren();
+
+    if (kind.value === 'text') {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = target.text ?? '';
+      input.placeholder = 'text';
+      input.addEventListener('input', () => {
+        target.text = input.value;
+        delete target.symbol;
+        delete target.image;
+        refresh();
+      });
+      content.append(input);
+      return;
+    }
+
+    if (kind.value === 'symbol') {
+      const select = document.createElement('select');
+      for (const value of SYMBOLS) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = value;
+        select.append(option);
+      }
+      select.value = target.symbol ?? 'star';
+      select.addEventListener('change', () => {
+        target.symbol = select.value;
+        delete target.text;
+        delete target.image;
+        refresh();
+      });
+      content.append(select);
+      return;
+    }
+
+    const upload = document.createElement('input');
+    upload.type = 'file';
+    upload.accept = 'image/*';
+    upload.addEventListener('change', async (event) => {
+      const file = event.target.files[0];
+
+      if (!file) {
+        return;
+      }
+
+      target.image = await readFileAsDataUrl(file);
+      delete target.text;
+      delete target.symbol;
+      toast('target image loaded');
+      generate();
+    });
+
+    if (target.image) {
+      const preview = document.createElement('img');
+      preview.src = target.image;
+      preview.alt = '';
+      preview.style.height = '24px';
+      preview.style.width = '24px';
+      preview.style.objectFit = 'contain';
+      preview.style.borderRadius = '3px';
+      content.append(preview);
+    }
+
+    content.append(upload);
+  };
+
+  kind.addEventListener('change', buildContent);
+  buildContent();
+
+  const fields = document.createElement('div');
+  fields.className = 'target-fields';
+
+  for (const field of ['x', 'y', 'size', 'rotation']) {
+    const wrap = document.createElement('label');
+    wrap.textContent = field;
+
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.step = '0.01';
+    input.value = String(target[field] ?? (field === 'size' ? 0.3 : field === 'x' || field === 'y' ? 0.5 : 0));
+    input.addEventListener('input', () => {
+      target[field] = Number(input.value);
+      refresh();
+    });
+
+    wrap.append(input);
+    fields.append(wrap);
+  }
+
+  const colour = document.createElement('label');
+  colour.textContent = 'colour';
+
+  const picker = document.createElement('input');
+  picker.type = 'color';
+  picker.value = target.color ?? '#e8734a';
+  picker.addEventListener('input', () => {
+    target.color = picker.value;
+    refresh();
+  });
+  colour.append(picker);
+
+  const clear = document.createElement('button');
+  clear.type = 'button';
+  clear.className = 'act tiny';
+  clear.textContent = 'clear';
+  clear.title = 'use palette colour';
+  clear.addEventListener('click', () => {
+    delete target.color;
+    toast('colour cleared');
+    generate();
+  });
+  clear.style.alignSelf = 'flex-end';
+
+  fields.append(colour, clear);
+  row.append(head, content, fields);
+
+  return row;
+}
+
+function renderTargets() {
+  const list = el('target-list');
+  list.replaceChildren();
+
+  if (state.targets.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'hint';
+    empty.textContent = 'No targets yet. Add one below.';
+    list.append(empty);
+    return;
+  }
+
+  state.targets.forEach((target, index) => list.append(targetRow(target, index)));
+}
+
+/**
+ * @param {File} file image file
+ * @returns {Promise<string>} data URL
+ */
+function readFileAsDataUrl(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * @param {HTMLElement} target range or select
+ * @param {string} key state key
+ * @param {boolean} numeric whether to parse as a number
+ */
+function bind(target, key, numeric) {
+  const event = target.tagName === 'INPUT' && target.type === 'range' ? 'input' : 'change';
+  target.addEventListener(event, () => {
+    state[key] = numeric ? Number(target.value) : target.value;
+    refresh();
+  });
+}
+
+el('text').addEventListener('input', (event) => {
+  state.text = event.target.value;
+  refresh();
+});
+
+bind(el('symbol'), 'symbol', false);
+bind(el('style'), 'style', false);
+bind(el('shape'), 'shape', false);
+bind(el('size'), 'size', true);
+bind(el('seed'), 'seed', true);
+bind(el('palette'), 'palette', false);
+bind(el('background'), 'background', false);
+
+el('circles').addEventListener('input', (event) => {
+  state.circles = Number(event.target.value);
+  el('circles-out').textContent = String(state.circles);
+  refresh();
+});
+
+el('saturation').addEventListener('input', (event) => {
+  state.saturation = Number(event.target.value);
+  el('sat-out').textContent = state.saturation.toFixed(2);
+  refresh();
+});
+
+el('font-size').addEventListener('input', (event) => {
+  state.fontSize = Number(event.target.value);
+  el('font-out').textContent = state.fontSize === 0 ? 'auto' : `${state.fontSize}%`;
+  refresh();
+});
+
+el('min-radius').addEventListener('input', (event) => {
+  state.minRadius = Number(event.target.value);
+  el('min-out').textContent = (state.size * (state.minRadius / 100) || state.size * 2 / 500).toFixed(2);
+  refresh();
+});
+
+el('max-radius').addEventListener('input', (event) => {
+  state.maxRadius = Number(event.target.value);
+  el('max-out').textContent = (state.size * (state.maxRadius / 100) || state.size * 2 / 180).toFixed(2);
+  refresh();
+});
+
+el('invert').addEventListener('change', (event) => {
+  state.invert = event.target.checked;
+  refresh();
+});
+
+el('image').addEventListener('change', async (event) => {
+  const file = event.target.files[0];
+
+  if (!file) {
+    return;
+  }
+
+  imageDataUrl = await readFileAsDataUrl(file);
+  toast('image loaded');
+  generate();
+});
+
+el('font-file').addEventListener('change', async (event) => {
+  const file = event.target.files[0];
+
+  if (!file) {
+    return;
+  }
+
+  try {
+    const face = new FontFace('CustomFont', await file.arrayBuffer());
+    await face.load();
+    document.fonts.add(face);
+    state.fontPath = 'uploaded';
+    el('font-state').textContent = `using ${file.name}`;
+    toast('font loaded');
+    generate();
+  } catch (error) {
+    toast(`font rejected: ${error.message}`);
+  }
+});
+
+el('add-target').addEventListener('click', () => {
+  state.targets.push({ text: '8', x: 0.5, y: 0.5, size: 0.3 });
+  renderTargets();
+  generate();
+});
+
+for (const button of document.querySelectorAll('#target-kind button')) {
+  button.addEventListener('click', () => {
+    setKind(button.dataset.kind);
+    generate();
+  });
+}
+
+el('generate').addEventListener('click', newPlate);
+
+el('reset').addEventListener('click', () => {
+  Object.assign(state, JSON.parse(JSON.stringify(DEFAULTS)));
+  imageDataUrl = undefined;
+  el('text').value = DEFAULTS.text;
+  el('style').value = DEFAULTS.style;
+  el('shape').value = DEFAULTS.shape;
+  el('size').value = String(DEFAULTS.size);
+  el('seed').value = String(DEFAULTS.seed);
+  el('circles').value = String(DEFAULTS.circles);
+  el('circles-out').textContent = String(DEFAULTS.circles);
+  el('palette').value = DEFAULTS.palette;
+  el('saturation').value = String(DEFAULTS.saturation);
+  el('sat-out').textContent = DEFAULTS.saturation.toFixed(2);
+  el('background').value = DEFAULTS.background;
+  el('invert').checked = false;
+  el('font-size').value = '0';
+  el('font-out').textContent = 'auto';
+  el('min-radius').value = '0';
+  el('max-radius').value = '0';
+  el('min-out').textContent = (DEFAULTS.size * 2 / 500).toFixed(2);
+  el('max-out').textContent = (DEFAULTS.size * 2 / 180).toFixed(2);
+  el('font-state').textContent = 'system default';
+  setKind('text');
+  renderTargets();
+  generate();
+});
+
+el('download-png').addEventListener('click', () => {
+  canvas.toBlob(blob => download(blob, 'plate.png'), 'image/png');
+});
+
+el('download-svg').addEventListener('click', () => {
+  download(new Blob([toSvg()], { type: 'image/svg+xml' }), 'plate.svg');
+});
+
+el('copy-json').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(plateOptions(), null, 2));
+    toast('options copied');
+  } catch {
+    toast('clipboard blocked');
+  }
+});
+
+/**
+ * @param {Blob} blob file contents
+ * @param {string} name download name
+ */
+function download(blob, name) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+/**
+ * @returns {string} SVG markup for the current circles
+ */
+function toSvg() {
+  const parts = [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${currentSize} ${currentSize}" width="${currentSize}" height="${currentSize}">`,
+    `  <rect width="${currentSize}" height="${currentSize}" fill="${state.background}"/>`,
+  ];
+
+  for (const circle of currentCircles) {
+    if (circle.sides > 2) {
+      const points = [];
+      for (let i = 0; i < circle.sides; i++) {
+        const angle = circle.rotation + (i / circle.sides) * Math.PI * 2;
+        points.push(`${(circle.x + Math.cos(angle) * circle.radius).toFixed(2)},${(circle.y + Math.sin(angle) * circle.radius).toFixed(2)}`);
+      }
+      parts.push(`  <polygon points="${points.join(' ')}" fill="${circle.color}"/>`);
+    } else {
+      parts.push(`  <circle cx="${circle.x.toFixed(2)}" cy="${circle.y.toFixed(2)}" r="${circle.radius.toFixed(2)}" fill="${circle.color}"/>`);
+    }
+  }
+
+  parts.push('</svg>');
+  return parts.join('\n');
+}
+
+el('min-out').textContent = (DEFAULTS.size * 2 / 500).toFixed(2);
+el('max-out').textContent = (DEFAULTS.size * 2 / 180).toFixed(2);
+
+setKind(DEFAULTS.kind);
+renderTargets();
+generate();
+</script>
+</body>
+</html>
