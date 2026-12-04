@@ -1,4 +1,4 @@
-const { IshiharaGenerator } = require('../dist/ishihara.js');
+const { IshiharaGenerator } = require('../dist/index.js');
 
 (async () => {
   const [width, height] = [1024, 1024];

@@ -377,6 +377,33 @@ var Ishihara = (() => {
     };
   }
 
+  // browser/canvas.ts
+  function createCanvas(width, height) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    return canvas;
+  }
+  async function loadImage(source) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.crossOrigin = "anonymous";
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error(`Failed to load image: ${source}`));
+      image.src = source;
+    });
+  }
+  var GlobalFonts = {
+    /**
+     * @param path font file, ignored
+     * @param family font family, ignored
+     */
+    registerFromPath(path, family) {
+      void path;
+      void family;
+    }
+  };
+
   // src/symbols.ts
   function drawSymbol(ctx, shape, cx, cy, size) {
     const half = size / 2;
@@ -421,33 +448,6 @@ var Ishihara = (() => {
     ctx.bezierCurveTo(width * 0.74, height * 0.36, width * 0.78, height * 0.42, width * 0.82, height * 0.5);
     ctx.stroke();
   }
-
-  // browser/canvas.ts
-  function createCanvas(width, height) {
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    return canvas;
-  }
-  async function loadImage(source) {
-    return new Promise((resolve, reject) => {
-      const image = new Image();
-      image.crossOrigin = "anonymous";
-      image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error(`Failed to load image: ${source}`));
-      image.src = source;
-    });
-  }
-  var GlobalFonts = {
-    /**
-     * @param path font file, ignored
-     * @param family font family, ignored
-     */
-    registerFromPath(path, family) {
-      void path;
-      void family;
-    }
-  };
 
   // src/text-mask.ts
   async function drawTarget(ctx, target, size, rotation, fontFamily) {
@@ -538,7 +538,7 @@ var Ishihara = (() => {
     return mask;
   }
 
-  // browser/index.ts
+  // src/pipeline.ts
   var LAYOUTS = {
     classic: classicLayout,
     grid: gridLayout,
@@ -547,40 +547,49 @@ var Ishihara = (() => {
     rings: ringsLayout,
     stripes: stripesLayout
   };
-  async function buildPlate(options = {}) {
-    const width = options.width ?? 512;
-    const height = options.height ?? 512;
-    const palette = PALETTES[options.palette ?? "classic"];
+  async function buildCircles(request) {
+    const { width, height } = request;
+    const palette = PALETTES[request.palette ?? "classic"];
     const textMask = await createTextMask({
       width,
       height,
-      text: options.text ?? "74",
-      symbol: options.symbol,
-      tracing: options.tracing,
-      image: options.image,
-      targets: options.targets,
-      fontSize: options.fontSize ?? Math.min(width, height) / 3
+      text: request.text ?? "74",
+      symbol: request.symbol,
+      tracing: request.tracing,
+      image: request.image,
+      targets: request.targets,
+      fontSize: request.fontSize ?? Math.min(width, height) / 3,
+      fontPath: request.fontPath
     });
     const context = {
       width,
       height,
       textMask,
       colors: {
-        on: adjustSaturation(options.colors?.on ?? palette.on, options.saturation ?? 1),
-        off: adjustSaturation(options.colors?.off ?? palette.off, options.saturation ?? 1)
+        on: adjustSaturation(request.colors?.on ?? palette.on, request.saturation ?? 1),
+        off: adjustSaturation(request.colors?.off ?? palette.off, request.saturation ?? 1)
       },
-      minRadius: options.minRadius ?? (width + height) / 500,
-      maxRadius: options.maxRadius ?? (width + height) / 180,
-      random: createRandom(options.seed),
-      shape: options.shape ?? "dot",
-      invert: options.invert ?? false,
-      targetColors: options.targets?.map((target) => target.color)
+      minRadius: request.minRadius ?? (width + height) / 500,
+      maxRadius: request.maxRadius ?? (width + height) / 180,
+      random: createRandom(request.seed),
+      shape: request.shape ?? "dot",
+      invert: request.invert ?? false,
+      targetColors: request.targets?.map((target) => target.color)
     };
-    const layout = LAYOUTS[options.style ?? "classic"];
+    const layout = LAYOUTS[request.style ?? "classic"];
     if (!layout) {
-      throw new Error(`Unknown style: ${options.style}`);
+      throw new Error(`Unknown style: ${request.style}`);
     }
-    return layout(context, options.circles ?? 2e3);
+    return layout(context, request.circles ?? 2e3);
+  }
+
+  // browser/index.ts
+  async function buildPlate(options = {}) {
+    return buildCircles({
+      ...options,
+      width: options.width ?? 512,
+      height: options.height ?? 512
+    });
   }
   return __toCommonJS(index_exports);
 })();
